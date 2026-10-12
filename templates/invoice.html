@@ -1,0 +1,1370 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      JETXPRES - {% if edit %}EDIT{% else %}CREATE{% endif %} INVOICE
+    </title>
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="{% static 'images/JETXPRES.jpg' %}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://code.jquery.com/ui/1.10.4/themes/smoothness/jquery-ui.css"
+    />
+    <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
+    <script src="https://code.jquery.com/ui/1.10.4/jquery-ui.js"></script>
+    <style>
+      :root {
+        --red: #d71920;
+        --red-dark: #b51319;
+        --ink: #2b2f36;
+        --muted: #8a9099;
+        --line: #eceef1;
+        --bg: #f4f6f9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        line-height: 1.4;
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      /* ---------- Header ---------- */
+      .header {
+        background: #fff;
+        border-bottom: 3px solid var(--red);
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .header img {
+        height: 40px;
+        width: auto;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 2px;
+        color: var(--red);
+      }
+
+      .container {
+        max-width: 1300px;
+        margin: 18px auto;
+        padding: 0 16px;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 6px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        padding: 14px 18px;
+        margin-bottom: 14px;
+      }
+      h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        color: var(--red);
+      }
+
+      /* ---------- Form grid ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .grid.two {
+        grid-template-columns: 1fr 2fr;
+      }
+      .grid.two.customer-grid {
+        grid-template-columns: 1fr 2fr auto;
+        align-items: end;
+      }
+      .field label {
+        font-weight: bold;
+        font-size: 10.5px;
+        letter-spacing: 0.4px;
+        color: #555;
+        display: block;
+        margin-bottom: 4px;
+      }
+      input,
+      select,
+      textarea {
+        padding: 7px 9px;
+        border: 1px solid #ccd0d6;
+        border-radius: 4px;
+        font-size: 12.5px;
+        width: 100%;
+        font-family: inherit;
+        background: #fff;
+        color: var(--ink);
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 2px solid rgba(215, 25, 32, 0.25);
+        border-color: var(--red);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 34px;
+        height: 34px;
+        line-height: 1.3;
+        display: block;
+      }
+      input[readonly] {
+        background: #f1f3f5;
+      }
+      select:disabled {
+        background: #f1f3f5;
+        color: #555;
+      }
+      #invoice_type,
+      #paid_status {
+        font-weight: bold;
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        line-height: 1.2;
+      }
+      .btn-primary {
+        background: var(--red);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--red-dark);
+      }
+      .btn-dark {
+        background: #333;
+        color: #fff;
+      }
+      .btn-dark:hover {
+        background: #111;
+      }
+      .btn-light {
+        background: #e9ecef;
+        color: #333;
+      }
+      .btn-light:hover {
+        background: #dde1e5;
+      }
+
+      .new-cust-btn,
+      .add-item-btn {
+        white-space: nowrap;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+      }
+      .new-cust-btn {
+        height: 34px;
+      }
+      .new-cust-btn:hover,
+      .add-item-btn:hover {
+        background: var(--red);
+        transform: translateY(-1px);
+      }
+      .new-cust-btn:active,
+      .add-item-btn:active {
+        transform: translateY(0);
+      }
+
+      /* ---------- Customer suggestion list ---------- */
+      .ui-autocomplete {
+        width: 320px !important;
+        max-width: 90vw;
+        max-height: 220px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        z-index: 2000;
+        font-size: 12px;
+      }
+      .ui-autocomplete .ui-menu-item a {
+        padding: 5px 10px;
+        border: 1px solid transparent;
+      }
+      .ui-autocomplete .s-name {
+        font-weight: bold;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ui-autocomplete .s-addr {
+        font-size: 10px;
+        color: #777;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ui-menu-item a.ui-state-focus,
+      .ui-state-focus {
+        background: #fdecee !important;
+        border-color: var(--red) !important;
+        color: #333 !important;
+      }
+
+      /* ---------- Date picker ---------- */
+      .ui-datepicker {
+        z-index: 2000 !important;
+        width: 240px;
+        padding: 6px;
+        font-size: 12px;
+      }
+      .ui-datepicker table {
+        display: table;
+        width: 100%;
+        min-width: 0;
+        margin: 0 0 4px;
+        border-collapse: collapse;
+      }
+      .ui-datepicker thead {
+        display: table-header-group;
+      }
+      .ui-datepicker tbody {
+        display: table-row-group;
+      }
+      .ui-datepicker tr {
+        display: table-row;
+        background: none;
+        border: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .ui-datepicker th {
+        display: table-cell;
+        background: transparent;
+        color: #333;
+        padding: 4px 0;
+        font-size: 11px;
+        text-align: center;
+      }
+      .ui-datepicker td {
+        display: table-cell;
+        padding: 1px;
+        border: none;
+        text-align: center;
+        font-size: 12px;
+      }
+      .ui-datepicker td::before {
+        content: none;
+      }
+      .ui-datepicker tr:hover td {
+        background: transparent;
+      }
+      .ui-datepicker td a,
+      .ui-datepicker td span {
+        padding: 4px;
+        text-align: center;
+      }
+
+      /* ---------- Modal ---------- */
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 14px;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 6px;
+        padding: 16px 18px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+      }
+      .modal .field {
+        margin-bottom: 10px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .modal-error {
+        color: #c92a2a;
+        font-size: 12px;
+        margin-bottom: 8px;
+        min-height: 14px;
+      }
+
+      /* ---------- Item entry row ---------- */
+      .item-entry {
+        display: grid;
+        grid-template-columns: 3fr 1fr 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      /* ---------- Items table ---------- */
+      .table-wrap {
+        overflow-x: auto;
+        margin-top: 14px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+      }
+      th {
+        background: var(--red);
+        color: #fff;
+        padding: 9px 8px;
+        text-align: left;
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+      td {
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      tr:hover td {
+        background: #fafbfc;
+      }
+      .empty {
+        text-align: center;
+        padding: 18px;
+        color: var(--muted);
+      }
+      .num {
+        text-align: right;
+      }
+
+      /* ---------- Icon action buttons ---------- */
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          transform 0.15s;
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon-btn:hover {
+        transform: translateY(-1px);
+      }
+      .icon-btn:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+      }
+      .icon-btn.edit {
+        background: #e7f0ff;
+        color: #2d7ff9;
+      }
+      .icon-btn.edit:hover {
+        background: #2d7ff9;
+        color: #fff;
+      }
+      .icon-btn.delete {
+        background: #ffe9e9;
+        color: #e03131;
+      }
+      .icon-btn.delete:hover {
+        background: #e03131;
+        color: #fff;
+      }
+
+      .grand-total {
+        text-align: right;
+        font-size: 15px;
+        margin-top: 10px;
+      }
+      .form-actions {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      /* ---------- Tablet (up to 992px) ---------- */
+      @media (max-width: 992px) {
+        .header {
+          padding: 8px 16px;
+        }
+        .header img {
+          height: 36px;
+        }
+        .header h1 {
+          font-size: 18px;
+        }
+        .container {
+          margin: 14px auto;
+          padding: 0 12px;
+        }
+        .card {
+          padding: 12px 14px;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid.two {
+          grid-template-columns: 1fr;
+        }
+        .grid.two.customer-grid {
+          grid-template-columns: 1fr 2fr auto;
+        }
+        .item-entry {
+          grid-template-columns: 1fr 1fr 1fr;
+        }
+        .item-entry .field:first-child {
+          grid-column: 1 / -1;
+        }
+        table {
+          min-width: 640px;
+        }
+      }
+
+      /* ---------- Mobile (up to 640px) ---------- */
+      @media (max-width: 640px) {
+        body {
+          font-size: 12px;
+        }
+        .header {
+          padding: 6px 12px;
+          gap: 10px;
+        }
+        .header img {
+          height: 32px;
+        }
+        .header h1 {
+          font-size: 16px;
+          letter-spacing: 1.5px;
+        }
+        .container {
+          margin: 10px auto;
+          padding: 0 10px;
+        }
+        .card {
+          padding: 12px;
+          margin-bottom: 10px;
+        }
+
+        /* two fields per row to keep the form short */
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+        .grid.two.customer-grid {
+          grid-template-columns: 1fr auto;
+        }
+        .customer-grid .field:first-child {
+          grid-column: 1 / -1;
+        }
+        .customer-grid .field:nth-child(2) {
+          grid-column: 1;
+        }
+
+        /* 16px stops iPhone zooming into the field on tap */
+        input,
+        select,
+        textarea {
+          font-size: 16px;
+          padding: 8px 9px;
+        }
+
+        .item-entry {
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 8px;
+        }
+        .item-entry .field:first-child {
+          grid-column: 1 / -1;
+        }
+
+        .btn {
+          padding: 10px 14px;
+        }
+        .add-item-btn {
+          width: 100%;
+          text-align: center;
+        }
+        .btn.new-cust-btn {
+          width: auto;
+          height: 38px;
+          padding: 0 12px;
+        }
+        .form-actions {
+          flex-direction: column-reverse;
+        }
+        .form-actions .btn {
+          width: 100%;
+          text-align: center;
+        }
+
+        /* items become compact cards */
+        .table-wrap {
+          border: none;
+          overflow: visible;
+          margin-top: 10px;
+        }
+        table,
+        tbody {
+          display: block;
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          column-gap: 8px;
+          background: #fff;
+          border: 1px solid var(--line);
+          border-left: 3px solid var(--red);
+          border-radius: 6px;
+          margin-bottom: 8px;
+          padding: 6px 10px 0;
+        }
+        tr:hover td {
+          background: transparent;
+        }
+        td {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left !important;
+          border: none;
+          padding: 3px 0;
+          font-size: 12px;
+          word-break: break-word;
+        }
+        td::before {
+          content: attr(data-label);
+          font-size: 8.5px;
+          font-weight: bold;
+          letter-spacing: 0.6px;
+          color: var(--muted);
+          margin-bottom: 1px;
+        }
+        td:nth-child(1) {
+          display: none; /* S.NO */
+        }
+        td:nth-child(4) {
+          order: 1;
+          grid-column: span 6;
+          font-weight: bold;
+          font-size: 13px;
+        }
+        td:nth-child(5) {
+          order: 2;
+          grid-column: span 2;
+        }
+        td:nth-child(6) {
+          order: 3;
+          grid-column: span 2;
+        }
+        td:nth-child(7) {
+          order: 4;
+          grid-column: span 2;
+          font-weight: bold;
+        }
+        td:nth-child(2),
+        td:nth-child(3) {
+          grid-column: span 3;
+          flex-direction: row;
+          align-items: center;
+          justify-content: center !important;
+          border-top: 1px solid var(--line);
+          margin-top: 6px;
+          padding: 7px 0;
+        }
+        td:nth-child(3) {
+          order: 5;
+          border-right: 1px solid var(--line);
+        }
+        td:nth-child(2) {
+          order: 6;
+        }
+        td:nth-child(2)::before,
+        td:nth-child(3)::before {
+          display: none;
+        }
+        .icon-btn {
+          width: 34px;
+          height: 34px;
+        }
+        .icon-btn svg {
+          width: 17px;
+          height: 17px;
+        }
+        td.empty {
+          display: block;
+          grid-column: 1 / -1;
+          text-align: center !important;
+          background: #fff;
+        }
+        td.empty::before {
+          content: none;
+        }
+
+        .grand-total {
+          font-size: 14px;
+        }
+        .modal {
+          padding: 14px;
+        }
+      }
+
+            /* ---------- Logged-in user (header) ---------- */
+      .user-box {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .user-box form {
+        margin: 0;
+      }
+      .user-ico {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fdecee;
+        color: var(--red);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .user-ico svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .user-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        text-align: right;
+      }
+      .user-info small {
+        font-size: 8.5px;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+      }
+      .user-info strong {
+        font-size: 12px;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .logout-btn {
+        border: 1.5px solid var(--red);
+        background: #fff;
+        color: var(--red);
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+      .logout-btn:hover {
+        background: var(--red);
+        color: #fff;
+      }
+      @media (max-width: 640px) {
+        .user-ico {
+          display: none;
+        }
+        .user-box {
+          gap: 6px;
+        }
+        .user-info strong {
+          max-width: 90px;
+          font-size: 11px;
+        }
+        .logout-btn {
+          padding: 5px 10px;
+          font-size: 10px;
+        }
+      }
+
+      /* ALL UPPERCASE DISPLAY (keep this last) */
+      html,
+      body,
+      h1,
+      h2,
+      h3,
+      label,
+      a,
+      span,
+      div,
+      p,
+      th,
+      td,
+      input,
+      select,
+      option,
+      textarea,
+      button {
+        text-transform: uppercase !important;
+      }
+      ::placeholder {
+        text-transform: uppercase !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
+      <h1>JETXPRES</h1>
+      <div class="user-box">
+        <span class="user-ico"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" /></svg
+        ></span>
+        <div class="user-info">
+          <small>{{ request.session.department }}</small>
+          <strong>{{ request.session.username }}</strong>
+        </div>
+        {% if request.session.is_admin %}
+        <a
+          href="{% url 'users' %}"
+          class="logout-btn"
+          style="display: inline-block; text-decoration: none"
+          >USERS</a
+        >
+        {% endif %}
+        <form method="POST" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">LOGOUT</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="container">
+      <form method="POST" id="invoiceForm">
+        {% csrf_token %}
+        <input type="hidden" name="invoiceid" value="{{ invoiceid }}" />
+
+        <!-- Invoice details -->
+        <div class="card">
+          <h3>{% if edit %}EDIT INVOICE{% else %}INVOICE DETAILS{% endif %}</h3>
+
+          {% if error %}
+          <div class="modal-error" style="margin-bottom: 12px">
+            {{ error|upper }}
+          </div>
+          {% endif %}
+
+          <!-- Invoice type + paid status -->
+          <div class="grid">
+            <div class="field">
+              <label for="invoice_type">INVOICE TYPE</label>
+              <!-- prettier-ignore -->
+              <select name="invoice_type" id="invoice_type" {% if edit %}disabled{% else %}required{% endif %}>
+                <option value="">-- SELECT INVOICE TYPE --</option>
+                {% for t in invoice_types %}
+                <option value="{{ t.id }}" {% if inv and inv.invoicetypeid|stringformat:"s" == t.id|stringformat:"s" %}selected{% endif %}>{{ t.type_name|upper }}</option>
+                {% endfor %}
+              </select>
+               
+            </div>
+            <div class="field">
+              <label for="paid_status">PAID STATUS</label>
+             <!-- prettier-ignore -->
+            <select name="paid_status" id="paid_status" required>
+              <option value="UNPAID" {% if not inv or inv.paidstatus|upper != "PAID" %}selected{% endif %}>UNPAID</option>
+              <option value="PAID" {% if inv and inv.paidstatus|upper == "PAID" %}selected{% endif %}>PAID</option>
+            </select>
+            </div>
+          </div>
+
+          <!-- Invoice no, date, reference, due date -->
+          <div class="grid">
+            <div class="field">
+              <label for="invoice_no">INVOICE NO</label>
+              <input
+                type="text"
+                name="invoice_no"
+                id="invoice_no"
+                value="{{ inv.invoiceno|default:''|upper }}"
+                placeholder="SELECT INVOICE TYPE"
+                readonly
+              />
+            </div>
+            <div class="field">
+              <label for="invoice_date">INVOICE DATE</label>
+              <input
+                type="text"
+                name="invoice_date"
+                id="invoice_date"
+                class="datepick"
+                placeholder="DD/MM/YYYY"
+                value="{{ inv.invoicedate|default:'' }}"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="reference_no">JOB REFERENCE NUMBER</label>
+              <input
+                type="text"
+                name="reference_no"
+                id="reference_no"
+                value="{{ inv.referenceno|default:''|upper }}"
+              />
+            </div>
+            <div class="field">
+              <label for="due_date">DUE DATE</label>
+              <input
+                type="text"
+                name="due_date"
+                id="due_date"
+                class="datepick"
+                placeholder="DD/MM/YYYY"
+                value="{{ inv.duedate|default:'' }}"
+              />
+            </div>
+          </div>
+
+          <!-- Customer name, address and new customer button -->
+          <div class="grid two customer-grid">
+            <div class="field">
+              <label for="customer_name">CUSTOMER NAME</label>
+              <input
+                type="text"
+                name="customer_name"
+                id="customer_name"
+                autocomplete="off"
+                required
+                value="{{ inv.customername|default:''|upper }}"
+                onfocusout="CustomerFocusOut()"
+              />
+            </div>
+            <div class="field">
+              <label for="address">ADDRESS</label>
+              <textarea name="address" id="address" rows="1">
+{{ inv.address|default:''|upper }}</textarea
+              >
+            </div>
+            <div class="field">
+              <button
+                type="button"
+                class="btn btn-dark new-cust-btn"
+                onclick="openCustomerModal()"
+              >
+                + NEW CUSTOMER
+              </button>
+            </div>
+          </div>
+
+          <!-- From date, to date, reference, creator -->
+          <div class="grid">
+            <div class="field">
+              <label for="from_date">FROM DATE</label>
+              <input
+                type="text"
+                name="from_date"
+                id="from_date"
+                class="datepick"
+                placeholder="DD/MM/YYYY"
+                value="{{ inv.fromdate|default:'' }}"
+              />
+            </div>
+            <div class="field">
+              <label for="to_date">TO DATE</label>
+              <input
+                type="text"
+                name="to_date"
+                id="to_date"
+                class="datepick"
+                placeholder="DD/MM/YYYY"
+                value="{{ inv.todate|default:'' }}"
+              />
+            </div>
+            <div class="field">
+              <label for="reference">REFERENCE</label>
+              <input
+                type="text"
+                name="reference"
+                id="reference"
+                value="{{ inv.reference|default:''|upper }}"
+              />
+            </div>
+            <div class="field">
+              <label for="creator_name">CREATOR NAME</label>
+              <input
+                type="text"
+                name="creator_name"
+                id="creator_name"
+                value="{% if inv %}{{ inv.creatorname|default:''|upper }}{% else %}{{ request.session.username|upper }}{% endif %}"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="card">
+          <h3>ITEMS</h3>
+
+          <div class="item-entry">
+            <div class="field">
+              <label for="item_desc">DESCRIPTION</label>
+              <input type="text" id="item_desc" />
+            </div>
+            <div class="field">
+              <label for="item_qty">QTY</label>
+              <input
+                type="text"
+                id="item_qty"
+                inputmode="numeric"
+                oninput="calcAmount()"
+              />
+            </div>
+            <div class="field">
+              <label for="item_price">UNIT PRICE</label>
+              <input
+                type="text"
+                id="item_price"
+                inputmode="decimal"
+                oninput="calcAmount()"
+              />
+            </div>
+            <div class="field">
+              <label for="item_amount">AMOUNT</label>
+              <input type="text" id="item_amount" readonly value="0.00" />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-dark add-item-btn"
+            id="addBtn"
+            onclick="saveItem()"
+          >
+            + ADD ITEM
+          </button>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>S.NO</th>
+                  <th>DELETE</th>
+                  <th>EDIT</th>
+                  <th>DESCRIPTION</th>
+                  <th class="num">QTY</th>
+                  <th class="num">UNIT</th>
+                  <th class="num">AMOUNT</th>
+                </tr>
+              </thead>
+              <tbody id="itemsBody">
+                <tr>
+                  <td colspan="7" class="empty">NO ITEMS ADDED.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grand-total">
+            <strong>GRAND TOTAL: <span id="grandTotal">0.00</span></strong>
+          </div>
+
+          <!-- Hidden inputs are generated here so items are posted with the form -->
+          <div id="hiddenItems"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            {% if edit %}UPDATE INVOICE{% else %}SAVE INVOICE{% endif %}
+          </button>
+          <a href="{% url 'index' %}" class="btn btn-light">BACK</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- New customer pop-up -->
+    <div class="modal-bg" id="customerModal">
+      <div class="modal">
+        <h3>NEW CUSTOMER</h3>
+        <div class="field">
+          <label for="new_cust_name">CUSTOMER NAME</label>
+          <input type="text" id="new_cust_name" />
+        </div>
+        <div class="field">
+          <label for="new_cust_address">ADDRESS</label>
+          <textarea
+            id="new_cust_address"
+            rows="3"
+            style="height: auto"
+          ></textarea>
+        </div>
+        <div class="modal-error" id="custError"></div>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="saveCustomer()"
+          >
+            SAVE
+          </button>
+          <button
+            type="button"
+            class="btn btn-light"
+            onclick="closeCustomerModal()"
+          >
+            CANCEL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let items = [];
+      let editIndex = -1;
+
+      const ICON_EDIT = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      const ICON_DELETE = '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
+      /* ---------- Items ---------- */
+      function calcAmount() {
+        const qty = parseFloat(document.getElementById("item_qty").value) || 0;
+        const price = parseFloat(document.getElementById("item_price").value) || 0;
+        document.getElementById("item_amount").value = (qty * price).toFixed(2);
+      }
+
+      function clearEntry() {
+        document.getElementById("item_desc").value = "";
+        document.getElementById("item_qty").value = "";
+        document.getElementById("item_price").value = "";
+        document.getElementById("item_amount").value = "0.00";
+        document.getElementById("addBtn").textContent = "+ ADD ITEM";
+        editIndex = -1;
+      }
+
+      function saveItem() {
+        const desc = document.getElementById("item_desc").value.trim().toUpperCase();
+        const qty = parseFloat(document.getElementById("item_qty").value) || 0;
+        const price = parseFloat(document.getElementById("item_price").value) || 0;
+
+        if (!desc) { alert("ENTER A DESCRIPTION."); return; }
+        if (qty <= 0) { alert("QTY MUST BE AT LEAST 1."); return; }
+
+        const item = { desc, qty, price, amount: qty * price };
+        if (editIndex >= 0) items[editIndex] = item;
+        else items.push(item);
+
+        clearEntry();
+        renderItems();
+      }
+
+      function editItem(i) {
+        const it = items[i];
+        document.getElementById("item_desc").value = it.desc;
+        document.getElementById("item_qty").value = it.qty;
+        document.getElementById("item_price").value = it.price;
+        document.getElementById("item_amount").value = (it.qty * it.price).toFixed(2);
+        document.getElementById("addBtn").textContent = "UPDATE ITEM";
+        editIndex = i;
+        document.getElementById("item_desc").focus();
+      }
+
+      function deleteItem(i) {
+        if (!confirm("DELETE THIS ITEM?")) return;
+        items.splice(i, 1);
+        if (editIndex === i) clearEntry();
+        renderItems();
+      }
+
+      function esc(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      function renderItems() {
+        const body = document.getElementById("itemsBody");
+        const hidden = document.getElementById("hiddenItems");
+        let total = 0;
+        body.innerHTML = "";
+        hidden.innerHTML = "";
+
+        if (items.length === 0) {
+          body.innerHTML = '<tr><td colspan="7" class="empty">NO ITEMS ADDED.</td></tr>';
+        }
+
+        items.forEach((it, i) => {
+          total += it.amount;
+          body.innerHTML += `
+            <tr>
+              <td data-label="S.NO">${i + 1}</td>
+              <td data-label="DELETE"><button type="button" class="icon-btn delete" title="DELETE" aria-label="DELETE" onclick="deleteItem(${i})">${ICON_DELETE}</button></td>
+              <td data-label="EDIT"><button type="button" class="icon-btn edit" title="EDIT" aria-label="EDIT" onclick="editItem(${i})">${ICON_EDIT}</button></td>
+              <td data-label="DESCRIPTION">${esc(it.desc)}</td>
+              <td data-label="QTY" class="num">${it.qty}</td>
+              <td data-label="UNIT" class="num">${it.price.toFixed(2)}</td>
+              <td data-label="AMOUNT" class="num">${it.amount.toFixed(2)}</td>
+            </tr>`;
+          hidden.innerHTML += `
+            <input type="hidden" name="description" value="${esc(it.desc).replace(/"/g, "&quot;")}">
+            <input type="hidden" name="quantity" value="${it.qty}">
+            <input type="hidden" name="price" value="${it.price}">`;
+        });
+
+        document.getElementById("grandTotal").textContent = total.toFixed(2);
+      }
+
+      // Require at least one item before submitting
+      document.getElementById("invoiceForm").addEventListener("submit", function (e) {
+        if (items.length === 0) {
+          e.preventDefault();
+          alert("ADD AT LEAST ONE ITEM.");
+        }
+      });
+
+      /* ---------- Load existing items (edit page, or edit form shown again after an error) ---------- */
+      {% if edit %}
+      items = JSON.parse("{{ items_json|escapejs }}");
+      items.forEach(function (it) { it.desc = String(it.desc).toUpperCase(); });
+      renderItems();
+      {% endif %}
+
+      /* ---------- Qty / Unit price: numbers only (they are text boxes) ---------- */
+      $(function () {
+        $("#item_qty").on("input", function () {
+          this.value = this.value.replace(/[^0-9]/g, "");
+          calcAmount();
+        });
+        $("#item_price").on("input", function () {
+          var v = this.value.replace(/[^0-9.]/g, "");
+          var parts = v.split(".");
+          if (parts.length > 2) v = parts[0] + "." + parts.slice(1).join("");
+          this.value = v;
+          calcAmount();
+        });
+      });
+
+      /* ---------- Auto invoice number when type is selected ---------- */
+      $(function () {
+        $("#invoice_type").on("change", function () {
+          var t = $(this).val();
+          if (!t) { $("#invoice_no").val(""); return; }
+          $.ajax({
+            url: "{% url 'next_invoice_no' %}",
+            data: { type: t },
+            success: function (r) { $("#invoice_no").val((r.invoice_no || "").toUpperCase()); },
+          });
+        });
+      });
+
+      /* ---------- Force capitals while typing ---------- */
+      $(function () {
+        $("#invoiceForm input[type=text], #invoiceForm textarea, #new_cust_name, #new_cust_address")
+          .not(".datepick, #invoice_no, #item_qty, #item_price, #item_amount")
+          .on("input", function () {
+            var s = this.selectionStart, e = this.selectionEnd;
+            this.value = this.value.toUpperCase();
+            try { this.setSelectionRange(s, e); } catch (x) {}  // keeps the cursor in place
+          });
+      });
+
+      /* ---------- Customer suggestions ---------- */
+      var Customer = [];
+
+      function LoadCustomers() {
+        $.ajax({
+          url: "{% url 'customer_url' %}",
+          success: function (response) { Customer = response.customer; },
+        });
+      }
+
+      function CustomerFocusOut() {
+        var name = $("#customer_name").val().trim().toUpperCase();
+        if (name !== "") {
+          var data = Customer.filter(function (c) {
+            return c.customername.trim().toUpperCase() === name;
+          });
+          if (data.length > 0) $("#address").val((data[0].address || "").toUpperCase());
+        } else {
+          $("#address").val("");
+        }
+      }
+
+      $(function () {
+        LoadCustomers();
+
+        var ac = $("#customer_name").autocomplete({
+          source: function (request, response) {
+            var term = request.term.toLowerCase();
+            var matches = $.grep(Customer, function (c) {
+              return c.customername.toLowerCase().indexOf(term) !== -1;
+            });
+            response(
+              $.map(matches.slice(0, 8), function (c) {
+                return {
+                  label: c.customername.toUpperCase(),
+                  value: c.customername.toUpperCase(),
+                  address: (c.address || "").toUpperCase(),
+                };
+              }),
+            );
+          },
+          minLength: 1,
+          autoFocus: true,
+          select: function (event, ui) { $("#address").val(ui.item.address); },
+        });
+
+        // two-line row: name on top, small address below
+        ac.data("ui-autocomplete")._renderItem = function (ul, item) {
+          var a = $("<a>");
+          a.append($("<div class='s-name'>").text(item.label));
+          a.append($("<div class='s-addr'>").text(item.address));
+          return $("<li>").append(a).appendTo(ul);
+        };
+
+        // clear address as soon as the name is erased
+        $("#customer_name").on("input", function () {
+          if ($(this).val().trim() === "") $("#address").val("");
+        });
+      });
+
+      /* ---------- New customer pop-up ---------- */
+      function openCustomerModal() {
+        document.getElementById("new_cust_name").value = "";
+        document.getElementById("new_cust_address").value = "";
+        document.getElementById("custError").textContent = "";
+        document.getElementById("customerModal").classList.add("open");
+        document.getElementById("new_cust_name").focus();
+      }
+
+      function closeCustomerModal() {
+        document.getElementById("customerModal").classList.remove("open");
+      }
+
+      async function saveCustomer() {
+        const name = document.getElementById("new_cust_name").value.trim().toUpperCase();
+        const address = document.getElementById("new_cust_address").value.trim().toUpperCase();
+        const err = document.getElementById("custError");
+
+        if (!name || !address) { err.textContent = "ENTER BOTH NAME AND ADDRESS."; return; }
+
+        const body = new URLSearchParams({ customername: name, address: address });
+        try {
+          const res = await fetch("{% url 'add_customer' %}", {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
+            },
+            body: body,
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            err.textContent = (data.error || "COULD NOT SAVE CUSTOMER.").toUpperCase();
+            return;
+          }
+          document.getElementById("customer_name").value = data.customername.toUpperCase();
+          document.getElementById("address").value = (data.address || "").toUpperCase();
+          LoadCustomers(); // new customer shows in suggestions
+          closeCustomerModal();
+        } catch (e) {
+          err.textContent = "NETWORK ERROR. TRY AGAIN.";
+        }
+      }
+
+      /* ---------- Dates: typed manually ---------- */
+      function TodayDate() {
+        var t = new Date();
+        var d = String(t.getDate()).padStart(2, "0");
+        var m = String(t.getMonth() + 1).padStart(2, "0");
+        return d + "/" + m + "/" + t.getFullYear();
+      }
+
+      function DateFunction(id) {
+        var x = document.getElementById(id);
+        var v = x.value.trim();
+        if (v.length === 0) return; // empty stays empty
+
+        if (v.length === 8) {
+          // 09102026 -> 09/10/2026
+          if (Number(v.substr(0, 2)) <= 31 && Number(v.substr(2, 2)) <= 12) {
+            x.value = v.substr(0, 2) + "/" + v.substr(2, 2) + "/" + v.substr(4, 4);
+          } else {
+            x.value = TodayDate();
+          }
+        } else if (v.length === 10) {
+          if (!/^\d{2}\/\d{2}\/\d{4}$/.test(v)) x.value = TodayDate();
+        } else {
+          x.value = TodayDate();
+        }
+      }
+
+      $(function () {
+        $(".datepick").each(function () {
+          var id = this.id;
+          $(this).datepicker({ dateFormat: "dd/mm/yy" });
+
+          // Spacebar fills today's date
+          $(this).on("keydown", function (e) {
+            if (e.keyCode === 32) {
+              e.preventDefault();
+              $(this).val(TodayDate());
+            }
+          });
+
+          // Focus out: 8 digits are formatted, other input becomes today's date
+          $(this).on("blur", function () { DateFunction(id); });
+        });
+      });
+    </script>
+  </body>
+</html>

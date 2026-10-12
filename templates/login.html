@@ -1,0 +1,297 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JETXPRES - LOGIN</title>
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="{% static 'images/JETXPRES.jpg' %}"
+    />
+    <style>
+      :root {
+        --red: #d71920;
+        --red-dark: #b51319;
+        --ink: #2b2f36;
+        --muted: #8a9099;
+        --line: #eceef1;
+        --bg: #f4f6f9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        line-height: 1.4;
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        background: #fff;
+        border-bottom: 3px solid var(--red);
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .header img {
+        height: 40px;
+        width: auto;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 2px;
+        color: var(--red);
+      }
+
+      .wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 14px;
+      }
+      .card {
+        width: 100%;
+        max-width: 380px;
+        background: #fff;
+        border-radius: 8px;
+        border-top: 4px solid var(--red);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+        padding: 24px 24px 22px;
+      }
+      .logo {
+        display: block;
+        height: 56px;
+        width: auto;
+        margin: 0 auto 10px;
+      }
+      h2 {
+        margin: 0 0 4px;
+        text-align: center;
+        font-size: 16px;
+        letter-spacing: 1.5px;
+        color: var(--red);
+      }
+      .sub {
+        text-align: center;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        margin-bottom: 18px;
+      }
+
+      .field {
+        margin-bottom: 12px;
+      }
+      .field label {
+        display: block;
+        font-weight: bold;
+        font-size: 10.5px;
+        letter-spacing: 0.4px;
+        color: #555;
+        margin-bottom: 4px;
+      }
+      .input-wrap {
+        position: relative;
+      }
+      input {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid #ccd0d6;
+        border-radius: 4px;
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--ink);
+        background: #fff;
+      }
+      input:focus {
+        outline: 2px solid rgba(215, 25, 32, 0.25);
+        border-color: var(--red);
+      }
+      #password {
+        padding-right: 58px;
+      }
+      .toggle {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: var(--red);
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: 0.4px;
+        cursor: pointer;
+        padding: 6px;
+      }
+
+      .error {
+        background: #ffe9e9;
+        color: #c92a2a;
+        border-left: 3px solid #c92a2a;
+        border-radius: 4px;
+        padding: 8px 10px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 12px;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 11px;
+        border: none;
+        border-radius: 4px;
+        background: var(--red);
+        color: #fff;
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 0.8px;
+        cursor: pointer;
+        margin-top: 4px;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: var(--red-dark);
+      }
+
+      .foot {
+        text-align: center;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.4px;
+        padding: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .header {
+          padding: 6px 12px;
+          gap: 10px;
+        }
+        .header img {
+          height: 32px;
+        }
+        .header h1 {
+          font-size: 16px;
+          letter-spacing: 1.5px;
+        }
+        .wrap {
+          align-items: flex-start;
+          padding: 24px 12px;
+        }
+        .card {
+          padding: 20px 16px;
+        }
+        input {
+          font-size: 16px; /* stops iPhone zoom on focus */
+        }
+      }
+
+      /* ALL UPPERCASE DISPLAY (keep this last) */
+      html,
+      body,
+      h1,
+      h2,
+      label,
+      a,
+      span,
+      div,
+      p,
+      button {
+        text-transform: uppercase !important;
+      }
+      ::placeholder {
+        text-transform: uppercase !important;
+      }
+      /* usernames and passwords are case-sensitive: show them as typed */
+      #username,
+      #password {
+        text-transform: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
+      <h1>JETXPRES</h1>
+    </div>
+
+    <div class="wrap">
+      <form method="POST" class="card" autocomplete="on">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+
+        <img
+          class="logo"
+          src="{% static 'images/JETXPRES.jpg' %}"
+          alt="JETXPRES LOGO"
+        />
+        <h2>SIGN IN</h2>
+        <div class="sub">ENTER YOUR USERNAME AND PASSWORD</div>
+
+        {% if error %}
+        <div class="error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="field">
+          <label for="username">USERNAME</label>
+          <input
+            type="text"
+            name="username"
+            id="username"
+            value="{{ username }}"
+            autocomplete="username"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            required
+            autofocus
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">PASSWORD</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              name="password"
+              id="password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle" id="toggle">SHOW</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">LOGIN</button>
+      </form>
+    </div>
+
+    <div class="foot">JETXPRES INVOICE SYSTEM</div>
+
+    <script>
+      var pw = document.getElementById("password");
+      var tg = document.getElementById("toggle");
+      tg.addEventListener("click", function () {
+        var show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        tg.textContent = show ? "HIDE" : "SHOW";
+      });
+    </script>
+  </body>
+</html>

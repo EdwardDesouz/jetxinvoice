@@ -1,0 +1,9 @@
+asgiref==3.12.1
+charset-normalizer==3.5.2
+Django==5.2.18
+pillow==12.3.0
+PyMySQL==1.2.3
+reportlab==5.0.1
+sqlparse==0.6.0
+tzdata==2026.5
+whitenoise==6.12.0

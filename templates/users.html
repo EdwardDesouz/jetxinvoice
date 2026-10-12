@@ -1,0 +1,820 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JETXPRES - MANAGE USERS</title>
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="{% static 'images/JETXPRES.jpg' %}"
+    />
+    <style>
+      :root {
+        --red: #d71920;
+        --red-dark: #b51319;
+        --ink: #2b2f36;
+        --muted: #8a9099;
+        --line: #eceef1;
+        --bg: #f4f6f9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        line-height: 1.4;
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      .header {
+        background: #fff;
+        border-bottom: 3px solid var(--red);
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .header img {
+        height: 40px;
+        width: auto;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 2px;
+        color: var(--red);
+      }
+      .user-box {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .user-box form {
+        margin: 0;
+      }
+      .user-ico {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fdecee;
+        color: var(--red);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .user-ico svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .user-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        text-align: right;
+      }
+      .user-info small {
+        font-size: 8.5px;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+      }
+      .user-info strong {
+        font-size: 12px;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .logout-btn {
+        border: 1.5px solid var(--red);
+        background: #fff;
+        color: var(--red);
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+      .logout-btn:hover {
+        background: var(--red);
+        color: #fff;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 18px auto;
+        padding: 0 16px;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 15px;
+        letter-spacing: 0.6px;
+        color: var(--red);
+      }
+      .btn {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        line-height: 1.2;
+      }
+      .btn-primary {
+        background: var(--red);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--red-dark);
+      }
+      .btn-light {
+        background: #e9ecef;
+        color: #333;
+      }
+      .btn-light:hover {
+        background: #dde1e5;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* messages */
+      .msg {
+        border-radius: 4px;
+        padding: 8px 10px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .msg.success {
+        background: #d3f9d8;
+        color: #2b8a3e;
+        border-left: 3px solid #2b8a3e;
+      }
+      .msg.error {
+        background: #ffe9e9;
+        color: #c92a2a;
+        border-left: 3px solid #c92a2a;
+      }
+
+      /* table */
+      .table-wrap {
+        background: #fff;
+        border-radius: 6px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 640px;
+      }
+      th {
+        background: var(--red);
+        color: #fff;
+        padding: 9px 8px;
+        text-align: left;
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+      td {
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      tr:hover td {
+        background: #fafbfc;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .empty {
+        text-align: center;
+        padding: 20px;
+        color: var(--muted);
+      }
+
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+      }
+      .icon-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon-btn:hover {
+        transform: translateY(-1px);
+      }
+      .icon-btn.edit {
+        background: #e7f0ff;
+        color: #2d7ff9;
+      }
+      .icon-btn.edit:hover {
+        background: #2d7ff9;
+        color: #fff;
+      }
+      .icon-btn.delete {
+        background: #ffe9e9;
+        color: #e03131;
+      }
+      .icon-btn.delete:hover {
+        background: #e03131;
+        color: #fff;
+      }
+      form.inline {
+        display: inline;
+        margin: 0;
+      }
+      .you {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: bold;
+      }
+      .tag {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 10px;
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+      }
+      .tag.active {
+        background: #d3f9d8;
+        color: #2b8a3e;
+      }
+      .tag.inactive {
+        background: #ffe3e3;
+        color: #c92a2a;
+      }
+      .tag.admin {
+        background: #fdecee;
+        color: var(--red);
+      }
+      .tag.user {
+        background: #eef1f5;
+        color: #555;
+      }
+
+      /* modal */
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 14px;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 6px;
+        padding: 16px 18px;
+        width: 100%;
+        max-width: 420px;
+        max-height: 100%;
+        overflow-y: auto;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+      }
+      .modal h3 {
+        margin: 0 0 12px;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        color: var(--red);
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      .field label {
+        display: block;
+        font-weight: bold;
+        font-size: 10.5px;
+        letter-spacing: 0.4px;
+        color: #555;
+        margin-bottom: 4px;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 8px 9px;
+        border: 1px solid #ccd0d6;
+        border-radius: 4px;
+        font-size: 12.5px;
+        font-family: inherit;
+        background: #fff;
+        color: var(--ink);
+      }
+      input:focus,
+      select:focus {
+        outline: 2px solid rgba(215, 25, 32, 0.25);
+        border-color: var(--red);
+      }
+      .hint {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      /* ---------- Tablet ---------- */
+      @media (max-width: 992px) {
+        .header {
+          padding: 8px 16px;
+        }
+        .header img {
+          height: 36px;
+        }
+        .header h1 {
+          font-size: 18px;
+        }
+        .container {
+          margin: 14px auto;
+          padding: 0 12px;
+        }
+      }
+
+      /* ---------- Mobile: users become cards ---------- */
+      @media (max-width: 640px) {
+        body {
+          font-size: 12px;
+        }
+        .header {
+          padding: 6px 12px;
+          gap: 10px;
+        }
+        .header img {
+          height: 32px;
+        }
+        .header h1 {
+          font-size: 16px;
+          letter-spacing: 1.5px;
+        }
+        .user-ico {
+          display: none;
+        }
+        .user-box {
+          gap: 6px;
+        }
+        .user-info strong {
+          max-width: 90px;
+          font-size: 11px;
+        }
+        .logout-btn {
+          padding: 5px 10px;
+          font-size: 10px;
+        }
+        .container {
+          margin: 10px auto;
+          padding: 0 10px;
+        }
+        .toolbar {
+          flex-wrap: wrap;
+        }
+        .actions {
+          width: 100%;
+        }
+        .actions .btn {
+          flex: 1;
+          text-align: center;
+          padding: 10px;
+        }
+
+        input,
+        select {
+          font-size: 16px; /* stops iPhone zoom on focus */
+        }
+
+        .table-wrap {
+          background: transparent;
+          box-shadow: none;
+          overflow: visible;
+        }
+        table,
+        tbody {
+          display: block;
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          column-gap: 8px;
+          background: #fff;
+          border-left: 3px solid var(--red);
+          border-radius: 8px;
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+          margin-bottom: 10px;
+          padding: 8px 10px 0;
+        }
+        tr:hover td {
+          background: transparent;
+        }
+        td {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left !important;
+          border: none;
+          padding: 3px 0;
+          font-size: 12px;
+          word-break: break-word;
+        }
+        td::before {
+          content: attr(data-label);
+          font-size: 8.5px;
+          font-weight: bold;
+          letter-spacing: 0.6px;
+          color: var(--muted);
+          margin-bottom: 1px;
+        }
+        /* 1 EDIT, 2 DELETE, 3 USERNAME, 4 DEPARTMENT, 5 ROLE, 6 STATUS, 7 CREATED */
+        td:nth-child(3) {
+          order: 1;
+          grid-column: span 4;
+          font-size: 14px;
+          font-weight: bold;
+          color: var(--red);
+        }
+        td:nth-child(6) {
+          order: 2;
+          grid-column: span 2;
+          align-items: flex-end;
+          justify-content: center;
+        }
+        td:nth-child(6)::before {
+          display: none;
+        }
+        td:nth-child(4) {
+          order: 3;
+          grid-column: span 3;
+        }
+        td:nth-child(5) {
+          order: 4;
+          grid-column: span 3;
+        }
+        td:nth-child(7) {
+          order: 5;
+          grid-column: span 6;
+        }
+        td:nth-child(1),
+        td:nth-child(2) {
+          grid-column: span 3;
+          flex-direction: row;
+          align-items: center;
+          justify-content: center !important;
+          border-top: 1px solid var(--line);
+          margin-top: 6px;
+          padding: 7px 0;
+        }
+        td:nth-child(1) {
+          order: 6;
+          border-right: 1px solid var(--line);
+        }
+        td:nth-child(2) {
+          order: 7;
+        }
+        td:nth-child(1)::before,
+        td:nth-child(2)::before {
+          display: none;
+        }
+        .icon-btn {
+          width: 34px;
+          height: 34px;
+        }
+        .icon-btn svg {
+          width: 17px;
+          height: 17px;
+        }
+        td.empty {
+          display: block;
+          grid-column: 1 / -1;
+          text-align: center !important;
+          background: #fff;
+        }
+        td.empty::before {
+          content: none;
+        }
+        .modal-actions .btn {
+          flex: 1;
+          padding: 10px;
+        }
+      }
+
+      /* ALL UPPERCASE DISPLAY (keep this last) */
+      html,
+      body,
+      h1,
+      h2,
+      h3,
+      label,
+      a,
+      span,
+      div,
+      p,
+      th,
+      td,
+      input,
+      select,
+      option,
+      button {
+        text-transform: uppercase !important;
+      }
+      ::placeholder {
+        text-transform: uppercase !important;
+      }
+      /* usernames and passwords are shown exactly as typed */
+      #f_username,
+      #f_password {
+        text-transform: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
+      <h1>JETXPRES</h1>
+      <div class="user-box">
+        <span class="user-ico"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" /></svg
+        ></span>
+        <div class="user-info">
+          <small>{{ request.session.department }}</small>
+          <strong>{{ request.session.username }}</strong>
+        </div>
+        <form method="POST" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">LOGOUT</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="toolbar">
+        <h2>MANAGE USERS</h2>
+        <div class="actions">
+          <a href="{% url 'index' %}" class="btn btn-light">BACK</a>
+          <button type="button" class="btn btn-primary" onclick="openAdd()">
+            + ADD USER
+          </button>
+        </div>
+      </div>
+
+      {% for m in messages %}
+      <div class="msg {{ m.tags }}">{{ m }}</div>
+      {% endfor %}
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>EDIT</th>
+              <th>DELETE</th>
+              <th>USERNAME</th>
+              <th>DEPARTMENT</th>
+              <th>ROLE</th>
+              <th>STATUS</th>
+              <th>CREATED</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td data-label="EDIT" class="text-center">
+                <button
+                  type="button"
+                  class="icon-btn edit"
+                  title="EDIT"
+                  aria-label="EDIT"
+                  data-id="{{ r.id }}"
+                  data-username="{{ r.username }}"
+                  data-department="{{ r.department }}"
+                  data-admin="{{ r.is_admin }}"
+                  data-active="{{ r.is_active }}"
+                  onclick="editUser(this)"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </button>
+              </td>
+              <td data-label="DELETE" class="text-center">
+                {% if r.id != request.session.uid %}
+                <form
+                  method="POST"
+                  action="{% url 'delete_user' r.id %}"
+                  class="inline"
+                  onsubmit="return confirm('DELETE THIS USER?');"
+                >
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="icon-btn delete"
+                    title="DELETE"
+                    aria-label="DELETE"
+                  >
+                    <svg viewBox="0 0 24 24">
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14H6L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                  </button>
+                </form>
+                {% else %}
+                <span class="you">YOU</span>
+                {% endif %}
+              </td>
+              <td data-label="USERNAME" style="text-transform: none !important">
+                {{ r.username }}
+              </td>
+              <td data-label="DEPARTMENT">{{ r.department }}</td>
+              <td data-label="ROLE">
+                {% if r.is_admin %}<span class="tag admin">ADMIN</span>{% else %}<span class="tag user">USER</span>{% endif %}
+              </td>
+              <td data-label="STATUS">
+                {% if r.is_active %}<span class="tag active">ACTIVE</span>{% else %}<span class="tag inactive">INACTIVE</span>{% endif %}
+              </td>
+              <td data-label="CREATED">{{ r.creationdate|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="empty">NO USERS FOUND.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add / edit user pop-up -->
+    <div class="modal-bg" id="userModal">
+      <form
+        class="modal"
+        method="POST"
+        action="{% url 'save_user' %}"
+        autocomplete="off"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="id" id="f_id" />
+        <h3 id="modalTitle">ADD USER</h3>
+
+        <div class="field">
+          <label for="f_username">USERNAME</label>
+          <input
+            type="text"
+            name="username"
+            id="f_username"
+            maxlength="50"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="f_department">DEPARTMENT</label>
+          <input
+            type="text"
+            name="department"
+            id="f_department"
+            maxlength="100"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="f_password">PASSWORD</label>
+          <input
+            type="password"
+            name="password"
+            id="f_password"
+            autocomplete="new-password"
+          />
+          <div class="hint" id="pwHint">AT LEAST 6 CHARACTERS.</div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="f_role">ROLE</label>
+            <select name="role" id="f_role">
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f_status">STATUS</label>
+            <select name="status" id="f_status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">SAVE</button>
+          <button type="button" class="btn btn-light" onclick="closeModal()">
+            CANCEL
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      var modal = document.getElementById("userModal");
+
+      function openAdd() {
+        document.getElementById("modalTitle").textContent = "ADD USER";
+        document.getElementById("f_id").value = "";
+        document.getElementById("f_username").value = "";
+        document.getElementById("f_department").value = "";
+        document.getElementById("f_password").value = "";
+        document.getElementById("f_password").required = true;
+        document.getElementById("pwHint").textContent = "AT LEAST 6 CHARACTERS.";
+        document.getElementById("f_role").value = "USER";
+        document.getElementById("f_status").value = "ACTIVE";
+        modal.classList.add("open");
+        document.getElementById("f_username").focus();
+      }
+
+      function editUser(btn) {
+        var d = btn.dataset;
+        document.getElementById("modalTitle").textContent = "EDIT USER";
+        document.getElementById("f_id").value = d.id;
+        document.getElementById("f_username").value = d.username;
+        document.getElementById("f_department").value = d.department;
+        document.getElementById("f_password").value = "";
+        document.getElementById("f_password").required = false;
+        document.getElementById("pwHint").textContent =
+          "LEAVE BLANK TO KEEP THE CURRENT PASSWORD.";
+        document.getElementById("f_role").value = d.admin === "1" ? "ADMIN" : "USER";
+        document.getElementById("f_status").value = d.active === "1" ? "ACTIVE" : "INACTIVE";
+        modal.classList.add("open");
+        document.getElementById("f_department").focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModal();
+      });
+    </script>
+  </body>
+</html>

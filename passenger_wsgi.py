@@ -1,0 +1,1 @@
+from invoicegenerateproject.wsgi import application
