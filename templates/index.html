@@ -1,875 +1,1304 @@
 {% load static %}
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>JETXPRES - INVOICES</title>
-    <link
-      rel="icon"
-      type="image/jpeg"
-      href="{% static 'images/JETXPRES.jpg' %}"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css"
-    />
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <style>
-      :root {
-        --red: #d71920;
-        --red-dark: #b51319;
-        --ink: #2b2f36;
-        --muted: #8a9099;
-        --line: #eceef1;
-        --bg: #f4f6f9;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html {
-        -webkit-text-size-adjust: 100%;
-      }
-      body {
-        font-family: Arial, sans-serif;
-        font-size: 13px;
-        line-height: 1.4;
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JETXPRES - INVOICES</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'images/JETXPRES.jpg' %}" />
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <style>
+    :root {
+      --red: #d71920;
+      --red-dark: #b51319;
+      --ink: #2b2f36;
+      --muted: #8a9099;
+      --line: #eceef1;
+      --bg: #f4f6f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      background: #fff;
+      border-bottom: 3px solid var(--red);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .header img {
+      height: 40px;
+      width: auto;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--red);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .view-title {
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      line-height: 1.2;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--red-dark);
+    }
+
+    .btn-dark {
+      background: #333;
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: var(--red);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 6px;
+    }
+
+    .search-box input {
+      padding: 8px 10px;
+      width: 240px;
+      border: 1px solid #ccd0d6;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .search-box input:focus {
+      outline: 2px solid rgba(215, 25, 32, 0.25);
+      border-color: var(--red);
+    }
+
+    /* ---------- Table (PC) ---------- */
+    .table-wrap {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1040px;
+    }
+
+    th {
+      background: var(--red);
+      color: #fff;
+      padding: 8px 5px;
+      text-align: left;
+      font-size: 10.5px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 7px 5px;
+      border-bottom: 1px solid var(--line);
+      font-size: 10.5px;
+    }
+
+    tr:hover td {
+      background: #fafbfc;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .cust-name,
+    .item-desc {
+      display: block;
+      max-width: 230px;
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.3;
+    }
+
+    /* Desktop / tablet: every row stays on one line, icon columns are narrower */
+    @media (min-width: 641px) {
+      td {
+        white-space: nowrap;
       }
 
-      /* ---------- Header ---------- */
+      th:nth-child(-n + 4),
+      td:nth-child(-n + 4) {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+    }
+
+    /* Footer filters */
+    tfoot th {
+      background: #fff;
+      padding: 6px 5px;
+    }
+
+    tfoot input,
+    tfoot select {
+      width: 100%;
+      min-width: 64px;
+      border: none;
+      border-bottom: 2px solid var(--red);
+      border-radius: 12px 40px 24px;
+      background: #fff;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      height: 24px;
+    }
+
+    /* Previous / Next (bottom-left of the table footer) */
+    tfoot th.pager {
+      text-align: left;
+      white-space: nowrap;
+      padding: 6px 5px;
+    }
+
+    .pg-btn {
+      border: 1.5px solid var(--red);
+      border-radius: 999px;
+      padding: 3px 7px;
+      margin-right: 3px;
+      background: #fff;
+      color: var(--red);
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition:
+        background 0.2s,
+        color 0.2s;
+    }
+
+    .pg-btn:hover:not(:disabled) {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .pg-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Icon action buttons */
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.15s;
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .icon-btn.edit {
+      background: #e7f0ff;
+      color: #2d7ff9;
+    }
+
+    .icon-btn.edit:hover {
+      background: #2d7ff9;
+      color: #fff;
+    }
+
+    .icon-btn.delete {
+      background: #ffe9e9;
+      color: #e03131;
+    }
+
+    .icon-btn.delete:hover {
+      background: #e03131;
+      color: #fff;
+    }
+
+    .icon-btn.download {
+      background: #e6f6ea;
+      color: #2b8a3e;
+    }
+
+    .icon-btn.download:hover {
+      background: #2b8a3e;
+      color: #fff;
+    }
+
+    .icon-btn.view {
+      background: #f1ecff;
+      color: #7048e8;
+    }
+
+    .icon-btn.view:hover {
+      background: #7048e8;
+      color: #fff;
+    }
+
+    form.inline {
+      display: inline;
+      margin: 0;
+    }
+
+    /* ---------- Hover popup for the eye icon ---------- */
+    #invPop {
+      position: fixed;
+      z-index: 9999;
+      width: 430px;
+      max-width: 94vw;
+      background: #fff;
+      border-radius: 8px;
+      border-top: 3px solid var(--red);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      display: none;
+      pointer-events: none;
+      /* avoids flicker when the mouse moves */
+    }
+
+    #invPop .pop-head {
+      background: #fdecee;
+      color: var(--red);
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      padding: 9px 12px;
+    }
+
+    #invPop .pop-body {
+      padding: 6px 12px 10px;
+    }
+
+    #invPop .pop-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 11.5px;
+    }
+
+    #invPop .pop-row:last-child {
+      border-bottom: none;
+    }
+
+    #invPop .pop-row span {
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      padding-top: 1px;
+    }
+
+    #invPop .pop-row b {
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* items of the invoice (inside the popup) */
+    #invPop .pop-items {
+      padding: 0 12px 10px;
+    }
+
+    #invPop .it-title {
+      color: var(--red);
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 0.6px;
+      padding: 6px 0 4px;
+      border-top: 2px solid var(--line);
+    }
+
+    #invPop .it-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 48px 64px 72px;
+      align-items: start;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 11px;
+    }
+
+    /* long description wraps onto the next line(s) */
+    #invPop .it-row span:first-child {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    /* qty / unit / amount always stay on one line, in their own columns */
+    #invPop .it-row span:nth-child(n + 2) {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    #invPop .it-row.it-head {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    #invPop .it-empty {
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 0;
+    }
+
+    #invPop .pop-items-wrap {
+      max-height: 320px;
+      overflow: hidden;
+    }
+
+    .inv-items {
+      display: none;
+    }
+
+    /* Paid status */
+    .status {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+    }
+
+    .paid {
+      background: #d3f9d8;
+      color: #2b8a3e;
+    }
+
+    .unpaid {
+      background: #ffe3e3;
+      color: #c92a2a;
+    }
+
+    /* ---------- Tablet (641px - 992px) ---------- */
+    @media (max-width: 992px) {
       .header {
-        background: #fff;
-        border-bottom: 3px solid var(--red);
-        padding: 8px 24px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        padding: 8px 16px;
       }
+
       .header img {
-        height: 40px;
-        width: auto;
+        height: 36px;
       }
+
       .header h1 {
-        margin: 0;
-        font-size: 20px;
-        letter-spacing: 2px;
-        color: var(--red);
+        font-size: 18px;
       }
 
       .container {
-        max-width: 1300px;
-        margin: 18px auto;
-        padding: 0 16px;
+        margin: 14px auto;
+        padding: 0 12px;
       }
 
-      /* ---------- Toolbar ---------- */
-      .toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 14px;
+      .search-box input {
+        width: 210px;
       }
-      .btn {
-        padding: 8px 14px;
-        border: none;
-        border-radius: 4px;
+
+      table {
+        min-width: 960px;
+      }
+
+      th {
+        font-size: 10.5px;
+        padding: 8px 6px;
+      }
+
+      td {
+        font-size: 11.5px;
+        padding: 6px;
+      }
+    }
+
+    /* ---------- Mobile: each invoice becomes a compact card ----------
+         Column positions (nth-child):
+         1 delete | 2 edit | 3 view | 4 download | 5 invoice no | 6 reference no
+         7 invoice date | 8 customer | 9 description | 10 amount
+         11 creation date | 12 paid status | 13 creator */
+    @media (max-width: 640px) {
+      body {
         font-size: 12px;
-        font-weight: bold;
-        letter-spacing: 0.3px;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-block;
-        line-height: 1.2;
       }
-      .btn-primary {
-        background: var(--red);
-        color: #fff;
+
+      .header {
+        padding: 6px 12px;
+        gap: 10px;
       }
-      .btn-primary:hover {
-        background: var(--red-dark);
+
+      .header img {
+        height: 32px;
       }
-      .btn-dark {
-        background: #333;
-        color: #fff;
+
+      .header h1 {
+        font-size: 16px;
+        letter-spacing: 1.5px;
       }
-      .btn-dark:hover {
-        background: #111;
+
+      .container {
+        margin: 10px auto;
+        padding: 0 10px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .toolbar-btns .btn {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
       }
 
       .search-box {
-        display: flex;
-        gap: 6px;
+        width: 100%;
       }
+
       .search-box input {
-        padding: 8px 10px;
-        width: 240px;
-        border: 1px solid #ccd0d6;
-        border-radius: 4px;
-        font-size: 12px;
-      }
-      .search-box input:focus {
-        outline: 2px solid rgba(215, 25, 32, 0.25);
-        border-color: var(--red);
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        padding: 9px 10px;
+        font-size: 16px;
+        /* stops iPhone zoom on focus */
       }
 
-      /* ---------- Table (PC) ---------- */
+      .search-box .btn {
+        padding: 9px 16px;
+      }
+
       .table-wrap {
-        background: #fff;
-        border-radius: 6px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        overflow-x: auto;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 960px;
-      }
-      th {
-        background: var(--red);
-        color: #fff;
-        padding: 9px 8px;
-        text-align: left;
-        font-size: 11px;
-        letter-spacing: 0.4px;
-        white-space: nowrap;
-      }
-      td {
-        padding: 7px 8px;
-        border-bottom: 1px solid var(--line);
-        font-size: 12px;
-      }
-      tr:hover td {
-        background: #fafbfc;
-      }
-      .text-center {
-        text-align: center;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
       }
 
-      /* Footer filters */
-      tfoot th {
-        background: #fff;
-        padding: 6px 5px;
-      }
-      tfoot input,
-      tfoot select {
-        width: 100%;
-        min-width: 64px;
-        border: none;
-        border-bottom: 2px solid var(--red);
-        border-radius: 12px 40px 24px;
-        background: #fff;
-        padding: 2px 6px;
-        font-size: 11px;
-        font-weight: bold;
-        height: 24px;
+      table,
+      tbody {
+        display: block;
+        min-width: 0;
       }
 
-      /* Previous / Next (bottom-left of the table footer) */
-      tfoot th.pager {
-        text-align: left;
-        white-space: nowrap;
-        padding: 6px 8px;
-      }
-      .pg-btn {
-        border: 1.5px solid var(--red);
-        border-radius: 999px;
-        padding: 4px 16px;
-        margin-right: 6px;
-        background: #fff;
-        color: var(--red);
-        font-size: 11px;
-        font-weight: bold;
-        cursor: pointer;
-        transition:
-          background 0.2s,
-          color 0.2s;
-      }
-      .pg-btn:hover:not(:disabled) {
-        background: var(--red);
-        color: #fff;
-      }
-      .pg-btn:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
+      thead,
+      tfoot {
+        display: none;
       }
 
-      /* Icon action buttons */
-      .icon-btn {
-        width: 28px;
-        height: 28px;
-        border: none;
+      /* card = 6-column grid */
+      tr {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        background: #fff;
         border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        text-decoration: none;
-        transition:
-          background 0.2s,
-          color 0.2s,
-          transform 0.15s;
-      }
-      .icon-btn svg {
-        width: 15px;
-        height: 15px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .icon-btn:hover {
-        transform: translateY(-1px);
-      }
-      .icon-btn:focus-visible {
-        outline: 2px solid var(--red);
-        outline-offset: 2px;
-      }
-      .icon-btn.edit {
-        background: #e7f0ff;
-        color: #2d7ff9;
-      }
-      .icon-btn.edit:hover {
-        background: #2d7ff9;
-        color: #fff;
-      }
-      .icon-btn.delete {
-        background: #ffe9e9;
-        color: #e03131;
-      }
-      .icon-btn.delete:hover {
-        background: #e03131;
-        color: #fff;
-      }
-      .icon-btn.download {
-        background: #e6f6ea;
-        color: #2b8a3e;
-      }
-      .icon-btn.download:hover {
-        background: #2b8a3e;
-        color: #fff;
-      }
-      form.inline {
-        display: inline;
-        margin: 0;
+        border-left: 3px solid var(--red);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        margin-bottom: 10px;
+        padding: 8px 10px 0;
+        column-gap: 8px;
       }
 
-      /* Paid status */
-      .status {
-        display: inline-block;
-        padding: 2px 9px;
-        border-radius: 10px;
-        font-size: 10px;
-        font-weight: bold;
-        letter-spacing: 0.3px;
-      }
-      .paid {
-        background: #d3f9d8;
-        color: #2b8a3e;
-      }
-      .unpaid {
-        background: #ffe3e3;
-        color: #c92a2a;
+      tr:hover td {
+        background: transparent;
       }
 
-      /* ---------- Tablet (641px - 992px) ---------- */
-      @media (max-width: 992px) {
-        .header {
-          padding: 8px 16px;
-        }
-        .header img {
-          height: 36px;
-        }
-        .header h1 {
-          font-size: 18px;
-        }
-        .container {
-          margin: 14px auto;
-          padding: 0 12px;
-        }
-        .search-box input {
-          width: 210px;
-        }
-        table {
-          min-width: 880px;
-        }
-        th {
-          font-size: 10.5px;
-          padding: 8px 6px;
-        }
-        td {
-          font-size: 11.5px;
-          padding: 6px;
-        }
-      }
-
-      /* ---------- Mobile: each invoice becomes a compact card ---------- */
-      @media (max-width: 640px) {
-        body {
-          font-size: 12px;
-        }
-        .header {
-          padding: 6px 12px;
-          gap: 10px;
-        }
-        .header img {
-          height: 32px;
-        }
-        .header h1 {
-          font-size: 16px;
-          letter-spacing: 1.5px;
-        }
-        .container {
-          margin: 10px auto;
-          padding: 0 10px;
-        }
-
-        .toolbar {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 8px;
-        }
-        .toolbar .btn-primary {
-          text-align: center;
-          padding: 10px;
-        }
-        .search-box {
-          width: 100%;
-        }
-        .search-box input {
-          flex: 1;
-          width: auto;
-          min-width: 0;
-          padding: 9px 10px;
-          font-size: 16px; /* stops iPhone zoom on focus */
-        }
-        .search-box .btn {
-          padding: 9px 16px;
-        }
-
-        .table-wrap {
-          background: transparent;
-          box-shadow: none;
-          overflow: visible;
-        }
-        table,
-        tbody {
-          display: block;
-          min-width: 0;
-        }
-        thead,
-        tfoot {
-          display: none;
-        }
-
-        /* card = 6-column grid */
-        tr {
-          display: grid;
-          grid-template-columns: repeat(6, 1fr);
-          background: #fff;
-          border-radius: 8px;
-          border-left: 3px solid var(--red);
-          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-          margin-bottom: 10px;
-          padding: 8px 10px 0;
-          column-gap: 8px;
-        }
-        tr:hover td {
-          background: transparent;
-        }
-
-        td {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          justify-content: flex-start;
-          text-align: left !important;
-          border: none;
-          padding: 3px 0;
-          font-size: 12px;
-          word-break: break-word;
-        }
-        td::before {
-          content: attr(data-label);
-          font-size: 8.5px;
-          font-weight: bold;
-          letter-spacing: 0.6px;
-          color: var(--muted);
-          margin-bottom: 1px;
-        }
-
-        /* S.NO not needed on cards */
-        td:nth-child(3) {
-          display: none;
-        }
-
-        /* row 1: invoice no + status */
-        td:nth-child(5) {
-          order: 1;
-          grid-column: span 4;
-          font-size: 14px;
-          font-weight: bold;
-          color: var(--red);
-        }
-        td:nth-child(10) {
-          order: 2;
-          grid-column: span 2;
-          align-items: flex-end;
-          justify-content: center;
-        }
-        td:nth-child(10)::before {
-          display: none;
-        }
-
-        /* row 2: customer */
-        td:nth-child(7) {
-          order: 3;
-          grid-column: span 6;
-          font-weight: bold;
-          font-size: 13px;
-        }
-
-        /* row 3-4: details in pairs */
-        td:nth-child(6) {
-          order: 4;
-          grid-column: span 3;
-        }
-        td:nth-child(8) {
-          order: 5;
-          grid-column: span 3;
-          font-weight: bold;
-        }
-        td:nth-child(9) {
-          order: 6;
-          grid-column: span 3;
-        }
-        td:nth-child(11) {
-          order: 7;
-          grid-column: span 3;
-        }
-
-        /* action bar: download | edit | delete */
-        td:nth-child(4),
-        td:nth-child(2),
-        td:nth-child(1) {
-          grid-column: span 2;
-          flex-direction: row;
-          align-items: center;
-          justify-content: center !important;
-          border-top: 1px solid var(--line);
-          margin-top: 6px;
-          padding: 7px 0;
-        }
-        td:nth-child(4) {
-          order: 8;
-        }
-        td:nth-child(2) {
-          order: 9;
-          border-left: 1px solid var(--line);
-          border-right: 1px solid var(--line);
-        }
-        td:nth-child(1) {
-          order: 10;
-        }
-        td:nth-child(4)::before,
-        td:nth-child(2)::before,
-        td:nth-child(1)::before {
-          display: none;
-        }
-        .icon-btn {
-          width: 34px;
-          height: 34px;
-        }
-        .icon-btn svg {
-          width: 17px;
-          height: 17px;
-        }
-
-        td.dataTables_empty {
-          display: block;
-          grid-column: 1 / -1;
-          text-align: center !important;
-          padding: 16px 0;
-          background: #fff;
-          color: var(--muted);
-        }
-        td.dataTables_empty::before {
-          content: none;
-        }
-
-        /* mobile: keep only the PREVIOUS / NEXT buttons from the footer */
-        tfoot {
-          display: block;
-        }
-        tfoot tr {
-          display: block;
-          background: transparent;
-          border: none;
-          box-shadow: none;
-          padding: 0;
-          margin: 0;
-        }
-        tfoot th {
-          display: none;
-        }
-        tfoot th.pager {
-          display: block;
-          text-align: center;
-          background: transparent;
-          padding: 6px 0 14px;
-        }
-        .pg-btn {
-          padding: 7px 22px;
-          font-size: 12px;
-          margin: 0 4px;
-        }
-      }
-
-      /* Very small phones */
-      @media (max-width: 360px) {
-        .header h1 {
-          font-size: 14px;
-        }
-        td:nth-child(5) {
-          font-size: 13px;
-        }
-      }
-
-            /* ---------- Logged-in user (header) ---------- */
-      .user-box {
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .user-box form {
-        margin: 0;
-      }
-      .user-ico {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: #fdecee;
-        color: var(--red);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-      .user-ico svg {
-        width: 16px;
-        height: 16px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .user-info {
+      td {
         display: flex;
         flex-direction: column;
-        line-height: 1.15;
-        text-align: right;
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left !important;
+        border: none;
+        padding: 3px 0;
+        font-size: 12px;
+        word-break: break-word;
       }
-      .user-info small {
+
+      td::before {
+        content: attr(data-label);
         font-size: 8.5px;
+        font-weight: bold;
         letter-spacing: 0.6px;
         color: var(--muted);
+        margin-bottom: 1px;
       }
-      .user-info strong {
-        font-size: 12px;
-        max-width: 200px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+
+      .cust-name,
+      .item-desc {
+        max-width: none;
       }
-      .logout-btn {
-        border: 1.5px solid var(--red);
-        background: #fff;
-        color: var(--red);
-        border-radius: 999px;
-        padding: 5px 13px;
-        font-size: 11px;
+
+      /* empty reference no / service invoices have no description: hide the empty field */
+      td.no-desc {
+        display: none;
+      }
+
+      /* VIEW (eye) not needed on cards - details are already visible */
+      td:nth-child(3) {
+        display: none;
+      }
+
+      /* row 1: invoice no + status */
+      td:nth-child(5) {
+        order: 1;
+        grid-column: span 4;
+        font-size: 14px;
         font-weight: bold;
-        letter-spacing: 0.3px;
-        cursor: pointer;
-        transition: background 0.2s, color 0.2s;
-      }
-      .logout-btn:hover {
-        background: var(--red);
-        color: #fff;
-      }
-      @media (max-width: 640px) {
-        .user-ico {
-          display: none;
-        }
-        .user-box {
-          gap: 6px;
-        }
-        .user-info strong {
-          max-width: 90px;
-          font-size: 11px;
-        }
-        .logout-btn {
-          padding: 5px 10px;
-          font-size: 10px;
-        }
+        color: var(--red);
       }
 
-      /* ALL UPPERCASE DISPLAY (keep this last) */
-      html,
-      body,
-      h1,
-      h2,
-      h3,
-      label,
-      a,
-      span,
-      div,
-      p,
-      th,
-      td,
-      input,
-      select,
-      option,
-      textarea,
-      button {
-        text-transform: uppercase !important;
+      td:nth-child(12) {
+        order: 2;
+        grid-column: span 2;
+        align-items: flex-end;
+        justify-content: center;
       }
-      ::placeholder {
-        text-transform: uppercase !important;
+
+      td:nth-child(12)::before {
+        display: none;
       }
-    </style>
-  </head>
-  <body>
-    <div class="header">
-      <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
-      <h1>JETXPRES</h1>
-      <div class="user-box">
-        <span class="user-ico"
-          ><svg viewBox="0 0 24 24">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4 4-7 8-7s8 3 8 7" /></svg
-        ></span>
-        <div class="user-info">
-          <small>{{ request.session.department }}</small>
-          <strong>{{ request.session.username }}</strong>
-        </div>
-        {% if request.session.is_admin %}
-        <a
-          href="{% url 'users' %}"
-          class="logout-btn"
-          style="display: inline-block; text-decoration: none"
-          >USERS</a
-        >
+
+      /* row 2: customer name */
+      td:nth-child(8) {
+        order: 3;
+        grid-column: span 6;
+        font-weight: bold;
+        font-size: 13px;
+      }
+
+      /* row 3: item description (GST invoices only) */
+      td:nth-child(9) {
+        order: 4;
+        grid-column: span 6;
+      }
+
+      /* rows 4-6: details in pairs */
+      td:nth-child(7) {
+        order: 5;
+        /* invoice date */
+        grid-column: span 3;
+      }
+
+      td:nth-child(6) {
+        order: 6;
+        /* reference no */
+        grid-column: span 3;
+      }
+
+      td:nth-child(10) {
+        order: 7;
+        /* amount */
+        grid-column: span 3;
+        font-weight: bold;
+      }
+
+      td:nth-child(11) {
+        order: 8;
+        /* creation date */
+        grid-column: span 3;
+      }
+
+      td:nth-child(13) {
+        order: 9;
+        /* creator */
+        grid-column: span 3;
+      }
+
+      /* action bar: download | edit | delete */
+      td:nth-child(4),
+      td:nth-child(2),
+      td:nth-child(1) {
+        grid-column: span 2;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center !important;
+        border-top: 1px solid var(--line);
+        margin-top: 6px;
+        padding: 7px 0;
+      }
+
+      td:nth-child(4) {
+        order: 10;
+      }
+
+      td:nth-child(2) {
+        order: 11;
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+      }
+
+      td:nth-child(1) {
+        order: 12;
+      }
+
+      td:nth-child(4)::before,
+      td:nth-child(2)::before,
+      td:nth-child(1)::before {
+        display: none;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      td.dataTables_empty {
+        display: block;
+        grid-column: 1 / -1;
+        text-align: center !important;
+        padding: 16px 0;
+        background: #fff;
+        color: var(--muted);
+      }
+
+      td.dataTables_empty::before {
+        content: none;
+      }
+
+      /* mobile: keep only the PREVIOUS / NEXT buttons from the footer */
+      tfoot {
+        display: block;
+      }
+
+      tfoot tr {
+        display: block;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      tfoot th {
+        display: none;
+      }
+
+      tfoot th.pager {
+        display: block;
+        text-align: center;
+        background: transparent;
+        padding: 6px 0 14px;
+      }
+
+      .pg-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+        margin: 0 2px;
+      }
+    }
+
+    /* Very small phones */
+    @media (max-width: 360px) {
+      .header h1 {
+        font-size: 14px;
+      }
+
+      td:nth-child(5) {
+        font-size: 13px;
+      }
+    }
+
+    /* ---------- Logged-in user (header) ---------- */
+    .user-box {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-box form {
+      margin: 0;
+    }
+
+    .user-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #fdecee;
+      color: var(--red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-ico svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      text-align: right;
+    }
+
+    .user-info small {
+      font-size: 8.5px;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .user-info strong {
+      font-size: 12px;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-btn {
+      border: 1.5px solid var(--red);
+      background: #fff;
+      color: var(--red);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition:
+        background 0.2s,
+        color 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .user-ico {
+        display: none;
+      }
+
+      .user-box {
+        gap: 6px;
+      }
+
+      .user-info strong {
+        max-width: 90px;
+        font-size: 11px;
+      }
+
+      .logout-btn {
+        padding: 5px 10px;
+        font-size: 10px;
+      }
+    }
+
+    /* ALL UPPERCASE DISPLAY (keep this last) */
+    html,
+    body,
+    h1,
+    h2,
+    h3,
+    label,
+    a,
+    span,
+    div,
+    p,
+    b,
+    th,
+    td,
+    input,
+    select,
+    option,
+    textarea,
+    button {
+      text-transform: uppercase !important;
+    }
+
+    ::placeholder {
+      text-transform: uppercase !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
+    <h1>JETXPRES</h1>
+    <div class="user-box">
+      <span class="user-ico"><svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+        </svg></span>
+      <div class="user-info">
+        <small>{{ request.session.department }}</small>
+        <strong>{{ request.session.username }}</strong>
+      </div>
+      {% if request.session.is_admin %}
+      <a href="{% url 'users' %}" class="logout-btn" style="display: inline-block; text-decoration: none">USERS</a>
+      {% endif %}
+      <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">LOGOUT</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="view-title">
+      {% if view_type == 'service' %}SERVICE INVOICES{% else %}GST INVOICES{% endif %}
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-btns">
+        <a href="{% url 'add_invoice' %}{% if view_type == 'service' %}?type=service{% endif %}"
+          class="btn btn-primary">+ ADD INVOICE</a>
+
+        {% if view_type == 'service' %}
+        <a href="{% url 'index' %}" class="btn btn-dark">GST INVOICE</a>
+        {% else %}
+        <a href="{% url 'index' %}?type=service" class="btn btn-dark">SERVICE INVOICE</a>
         {% endif %}
-        <form method="POST" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="logout-btn">LOGOUT</button>
-        </form>
+        {% if request.session.is_admin %}<a href="{% url 'reports' %}" class="btn btn-dark">REPORTS</a>{% endif %}
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="invSearch" placeholder="PASTE INVOICE NUMBER HERE" autocomplete="off" />
       </div>
     </div>
 
-    <div class="container">
-      <div class="toolbar">
-        <a href="{% url 'add_invoice' %}" class="btn btn-primary"
-          >+ ADD INVOICE</a
-        >
-
-        <form method="GET" class="search-box">
-          <input
-            type="text"
-            name="invoice_no"
-            placeholder="PASTE INVOICE NUMBER HERE"
-            value="{{ request.GET.invoice_no }}"
-          />
-          <button type="submit" class="btn btn-dark">GET</button>
-        </form>
-      </div>
-
-      <div class="table-wrap">
-        <table id="InvoiceTable">
-          <thead>
-            <tr>
-              <th>DELETE</th>
-              <th>EDIT</th>
-              <th>S.NO</th>
-              <th>DOWNLOAD</th>
-              <th>INVOICE NO</th>
-              <th>INVOICE DATE</th>
-              <th>CUSTOMER NAME</th>
-              <th>AMOUNT</th>
-              <th>CREATION DATE</th>
-              <th>PAID STATUS</th>
-              <th>INVOICE CREATOR</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for inv in invoices %}
-            <tr>
-              <td data-label="DELETE" class="text-center">
-                <form
-                  method="POST"
-                  action="{% url 'delete_invoice' inv.invoiceid %}"
-                  class="inline"
-                  onsubmit="return confirm('DELETE THIS INVOICE?');"
-                >
-                  {% csrf_token %}
-                  <button
-                    type="submit"
-                    class="icon-btn delete"
-                    title="DELETE"
-                    aria-label="DELETE"
-                  >
-                    <svg viewBox="0 0 24 24">
-                      <path d="M3 6h18" />
-                      <path d="M8 6V4h8v2" />
-                      <path d="M19 6l-1 14H6L5 6" />
-                      <path d="M10 11v6M14 11v6" />
-                    </svg>
-                  </button>
-                </form>
-              </td>
-              <td data-label="EDIT" class="text-center">
-                <a
-                  href="{% url 'edit_invoice' inv.invoiceid %}"
-                  class="icon-btn edit"
-                  title="EDIT"
-                  aria-label="EDIT"
-                >
+    <div class="table-wrap">
+      <table id="InvoiceTable">
+        <thead>
+          <tr>
+            <th>DELETE</th>
+            <th>EDIT</th>
+            <th>VIEW</th>
+            <th>DOWNLOAD</th>
+            <th>INVOICE NO</th>
+            <th>REFERENCE NO</th>
+            <th>INVOICE DATE</th>
+            <th>CUSTOMER NAME</th>
+            <th>DESCRIPTION</th>
+            <th>AMOUNT</th>
+            <th>CREATION DATE</th>
+            <th>PAID STATUS</th>
+            <th>INVOICE CREATOR</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+          <tr>
+            <td data-label="DELETE" class="text-center">
+              <form method="POST" action="{% url 'delete_invoice' inv.invoiceid %}" class="inline"
+                onsubmit="return confirm('DELETE THIS INVOICE?');">
+                {% csrf_token %}
+                <button type="submit" class="icon-btn delete" title="DELETE" aria-label="DELETE">
                   <svg viewBox="0 0 24 24">
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M19 6l-1 14H6L5 6" />
+                    <path d="M10 11v6M14 11v6" />
                   </svg>
-                </a>
-              </td>
-              <td data-label="S.NO">{{ forloop.counter }}</td>
-              <td data-label="DOWNLOAD" class="text-center">
-                <a
-                  href="{% url 'download_invoice' inv.invoiceid %}"
-                  class="icon-btn download"
-                  title="DOWNLOAD"
-                  aria-label="DOWNLOAD"
-                >
-                  <svg viewBox="0 0 24 24">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <path d="M7 10l5 5 5-5" />
-                    <path d="M12 15V3" />
-                  </svg>
-                </a>
-              </td>
-              <td data-label="INVOICE NO">{{ inv.invoice_number|upper }}</td>
-              <td data-label="INVOICE DATE">
-                {{ inv.invoice_date|date:"d/m/Y" }}
-              </td>
-              <td data-label="CUSTOMER NAME">{{ inv.customer_name|upper }}</td>
-              <td data-label="AMOUNT">{{ inv.amount|floatformat:2 }}</td>
-              <td data-label="CREATION DATE">
-                {{ inv.created_at|date:"d/m/Y H:i" }}
-              </td>
-              <td data-label="PAID STATUS">
-                <span class="status {{ inv.paid_status|lower }}"
-                  >{{ inv.paid_status }}</span
-                >
-              </td>
-              <td data-label="INVOICE CREATOR">
-                {{ inv.created_by|default:""|upper }}
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-          <tfoot>
-            <tr>
-              <!-- PREVIOUS / NEXT buttons (bottom-left, under DELETE..DOWNLOAD) -->
-              <th class="pager" colspan="4">
-                <div id="pager" style="display: none">
-                  <button type="button" id="prevBtn" class="pg-btn">
-                    PREVIOUS
-                  </button>
-                  <button type="button" id="nextBtn" class="pg-btn">NEXT</button>
-                </div>
-              </th>
-              <th><input type="text" data-col="4" /></th>
-              <th><input type="text" data-col="5" /></th>
-              <th><input type="text" data-col="6" /></th>
-              <th><input type="text" data-col="7" /></th>
-              <th><input type="text" data-col="8" /></th>
-              <th>
-                <select data-col="9">
-                  <option value="">ALL</option>
-                  <option value="PAID">PAID</option>
-                  <option value="UNPAID">UNPAID</option>
-                </select>
-              </th>
-              <th><input type="text" data-col="10" /></th>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+                </button>
+              </form>
+            </td>
+            <td data-label="EDIT" class="text-center">
+              <a href="{% url 'edit_invoice' inv.invoiceid %}{% if view_type == 'service' %}?type=service{% endif %}"
+                class="icon-btn edit" title="EDIT" aria-label="EDIT">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </a>
+            </td>
+            <td data-label="VIEW" class="text-center">
+              <button type="button" class="icon-btn view" aria-label="VIEW INVOICE DETAILS"
+                data-invoice="{{ inv.invoice_number|upper }}" data-reference="{{ inv.reference_no|default:''|upper }}"
+                data-date="{{ inv.invoice_date|date:'d/m/Y' }}" data-customer="{{ inv.customer_name|upper }}"
+                data-amount="{{ inv.amount|floatformat:2 }}" data-created="{{ inv.created_at|date:'d/m/Y H:i' }}"
+                data-status="{{ inv.paid_status }}" data-creator="{{ inv.created_by|default:''|upper }}"
+                data-items-url="{% url 'invoice_items' inv.invoiceid %}">
+                <svg viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </td>
+            <td data-label="DOWNLOAD" class="text-center">
+              <a href="{% url 'download_invoice' inv.invoiceid %}" class="icon-btn download" title="DOWNLOAD"
+                aria-label="DOWNLOAD">
+                <svg viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M12 15V3" />
+                </svg>
+              </a>
+            </td>
+            <td data-label="INVOICE NO">{{ inv.invoice_number|upper }}</td>
+            <td data-label="REFERENCE NO" class="{% if not inv.reference_no %}no-desc{% endif %}">
+              {{ inv.reference_no|default:""|upper }}
+            </td>
+            <td data-label="INVOICE DATE">
+              {{ inv.invoice_date|date:"d/m/Y" }}
+            </td>
+            <td data-label="CUSTOMER NAME">
+              <span class="cust-name" title="{{ inv.customer_name|upper }}">{{ inv.customer_name|upper }}</span>
+            </td>
+            <td data-label="ITEM DESCRIPTION"><span class="item-desc">{{ inv.item_description }}</span></td>
+            <td data-label="AMOUNT">{{ inv.amount|floatformat:2 }}</td>
+            <td data-label="CREATION DATE">
+              {{ inv.created_at|date:"d/m/Y H:i" }}
+            </td>
+            <td data-label="PAID STATUS">
+              <span class="status {{ inv.paid_status|lower }}">{{ inv.paid_status }}</span>
+            </td>
+            <td data-label="INVOICE CREATOR">
+              {{ inv.created_by|default:""|upper }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <!-- PREVIOUS / NEXT buttons (bottom-left, under DELETE..DOWNLOAD) -->
+            <th class="pager" colspan="4">
+              <div id="pager" style="display: none">
+                <button type="button" id="firstBtn" class="pg-btn">
+                  FIRST
+                </button>
+                <button type="button" id="prevBtn" class="pg-btn">
+                  PREVIOUS
+                </button>
+                <button type="button" id="nextBtn" class="pg-btn">
+                  NEXT
+                </button>
+                <button type="button" id="lastBtn" class="pg-btn">
+                  LAST
+                </button>
+              </div>
+            </th>
+            <th><input type="text" data-col="4" /></th>
+            <!-- invoice no -->
+            <th><input type="text" data-col="5" /></th>
+            <!-- reference no -->
+            <th><input type="text" data-col="6" /></th>
+            <!-- invoice date -->
+            <th><input type="text" data-col="7" /></th>
+            <!-- customer name -->
+            <th><input type="text" data-col="8" /></th>
+            <!-- item description -->
+            <th><input type="text" data-col="9" /></th>
+            <!-- amount -->
+            <th><input type="text" data-col="10" /></th>
+            <!-- creation date -->
+            <th>
+              <select data-col="11">
+                <!-- paid status -->
+                <option value="">ALL</option>
+                <option value="PAID">PAID</option>
+                <option value="UNPAID">UNPAID</option>
+              </select>
+            </th>
+            <th><input type="text" data-col="12" /></th>
+            <!-- creator -->
+          </tr>
+        </tfoot>
+      </table>
     </div>
+  </div>
 
-    <script>
-      $(document).ready(function () {
-        var table = $("#InvoiceTable").DataTable({
-          dom: "rt", // table only; PREVIOUS / NEXT are our own buttons in the footer
-          ordering: false,
-          autoWidth: false,
-          pageLength: 8, // 8 invoices per page
-          language: {
-            emptyTable: "NO INVOICES FOUND.",
-            zeroRecords: "NO INVOICES FOUND.",
-          },
-          columnDefs: [
-            { targets: [0, 1, 2, 3], searchable: false },
-            { targets: [0, 1, 2, 3, 5, 7, 8, 9], className: "text-center" },
-          ],
-          drawCallback: function () {
-            var api = this.api();
-            var info = api.page.info();
-            // keep S.NO as 1, 2, 3... after every filter / page change
-            api
-              .column(2, { page: "current" })
-              .nodes()
-              .each(function (cell, i) {
-                cell.textContent = i + 1 + info.start;
-              });
-            // show PREVIOUS / NEXT only when there is more than one page
-            $("#pager").toggle(info.pages > 1);
-            $("#prevBtn").prop("disabled", info.page === 0);
-            $("#nextBtn").prop("disabled", info.page >= info.pages - 1);
-          },
-        });
+  <!-- Popup shown when hovering the eye icon -->
+  <div id="invPop"></div>
 
-        $("#prevBtn").on("click", function () {
-          table.page("previous").draw("page");
-        });
-        $("#nextBtn").on("click", function () {
-          table.page("next").draw("page");
-        });
-
-        // footer column filters (text inputs)
-        $("#InvoiceTable tfoot tr input").on("keyup change", function () {
-          var col = $(this).data("col");
-          table.column(col).search(this.value).draw();
-        });
-
-        // paid status: exact match, so "PAID" does not also match "UNPAID"
-        $("#InvoiceTable tfoot tr select").on("change", function () {
-          var col = $(this).data("col");
-          var v = this.value;
-          table
-            .column(col)
-            .search(v ? "^" + v + "$" : "", true, false)
-            .draw();
-        });
+  <script>
+    $(document).ready(function () {
+      var table = $("#InvoiceTable").DataTable({
+        dom: "rt", // table only; PREVIOUS / NEXT are our own buttons in the footer
+        ordering: false,
+        autoWidth: false,
+        pageLength: 8, // 8 invoices per page
+        language: {
+          emptyTable: "NO INVOICES FOUND.",
+          zeroRecords: "NO INVOICES FOUND.",
+        },
+        columnDefs: [
+          { targets: [0, 1, 2, 3], searchable: false },
+          // centered: icons, invoice date, amount, creation date, paid status
+          { targets: [0, 1, 2, 3, 6, 9, 10, 11], className: "text-center" },
+        ],
+        drawCallback: function () {
+          var info = this.api().page.info();
+          // show PREVIOUS / NEXT only when there is more than one page
+          $("#pager").toggle(info.pages > 1);
+          $("#firstBtn, #prevBtn").prop("disabled", info.page === 0);
+          $("#nextBtn, #lastBtn").prop(
+            "disabled",
+            info.page >= info.pages - 1,
+          );
+        },
       });
-    </script>
-  </body>
+
+      $("#firstBtn").on("click", function () {
+        table.page("first").draw("page");
+      });
+      $("#prevBtn").on("click", function () {
+        table.page("previous").draw("page");
+      });
+      $("#nextBtn").on("click", function () {
+        table.page("next").draw("page");
+      });
+      $("#lastBtn").on("click", function () {
+        table.page("last").draw("page");
+      });
+
+      // footer column filters (text inputs)
+      $("#InvoiceTable tfoot tr input").on("keyup change", function () {
+        var col = $(this).data("col");
+        table.column(col).search(this.value).draw();
+      });
+
+      // top "paste invoice number" box: filters the INVOICE NO column live
+      $("#invSearch").on("input keyup change paste", function () {
+        var self = this;
+        setTimeout(function () {
+          var v = self.value.trim();
+          table.column(4).search(v).draw();
+          // keep the footer INVOICE NO filter in sync
+          $("#InvoiceTable tfoot input[data-col='4']").val(v);
+        }, 0);
+      });
+
+      // paid status: exact match, so "PAID" does not also match "UNPAID"
+      $("#InvoiceTable tfoot tr select").on("change", function () {
+        var col = $(this).data("col");
+        var v = this.value;
+        table
+          .column(col)
+          .search(v ? "^" + v + "$" : "", true, false)
+          .draw();
+      });
+
+      // ---------- Eye icon hover popup ----------
+      var $pop = $("#invPop");
+      var itemsCache = {}; // invoice items already loaded
+      var curBtn = null; // icon the popup is currently shown for
+
+      function row(label, value, cls) {
+        var $r = $('<div class="pop-row"></div>');
+        $r.append($("<span></span>").text(label));
+        var $v = $("<b></b>");
+        if (cls) {
+          $v.append($('<i class="status"></i>').addClass(cls).text(value));
+        } else {
+          $v.text(value);
+        }
+        return $r.append($v);
+      }
+
+      function showPop(btn) {
+        var d = $(btn).data();
+        $pop.empty();
+        $pop.append($('<div class="pop-head"></div>').text(d.invoice));
+        var $body = $('<div class="pop-body"></div>');
+        $body.append(row("INVOICE DATE", d.date));
+        $body.append(row("REFERENCE NO", d.reference || "-"));
+        $body.append(row("CUSTOMER", d.customer));
+        $body.append(row("AMOUNT", d.amount));
+        $body.append(row("CREATED ON", d.created));
+        $body.append(
+          row("STATUS", d.status, String(d.status).toLowerCase()),
+        );
+        $body.append(row("CREATOR", d.creator));
+        $pop.append($body);
+
+        // items of this invoice (loaded from the server, same data the edit page uses)
+        var $sec = $('<div class="pop-items"></div>');
+        $sec.append('<div class="it-title">ITEMS</div>');
+        var $box = $('<div class="pop-items-wrap"></div>');
+        $sec.append($box);
+        $pop.append($sec);
+        curBtn = btn;
+
+        function fill(items) {
+          $box.empty();
+          if (items && items.length) {
+            $box.append(
+              '<div class="it-row it-head"><span>DESCRIPTION</span><span>QTY</span><span>UNIT</span><span>AMOUNT</span></div>',
+            );
+            $.each(items, function (i, it) {
+              var $r = $('<div class="it-row"></div>');
+              $r.append($("<span></span>").text(it.desc));
+              $r.append($("<span></span>").text(it.qty));
+              $r.append($("<span></span>").text(Number(it.price).toFixed(2)));
+              $r.append(
+                $("<span></span>").text(Number(it.amount).toFixed(2)),
+              );
+              $box.append($r);
+            });
+          } else {
+            $box.append('<div class="it-empty">NO ITEMS</div>');
+          }
+        }
+
+        var url = $(btn).data("itemsUrl");
+        if (itemsCache[url]) {
+          fill(itemsCache[url]);
+        } else {
+          $box.append('<div class="it-empty">LOADING ITEMS...</div>');
+          $.getJSON(url)
+            .done(function (res) {
+              itemsCache[url] = res.items || [];
+              if (curBtn === btn && $pop.is(":visible")) {
+                fill(itemsCache[url]);
+                placePop(btn);
+              }
+            })
+            .fail(function () {
+              if (curBtn === btn) {
+                $box.html(
+                  '<div class="it-empty">COULD NOT LOAD ITEMS</div>',
+                );
+              }
+            });
+        }
+        placePop(btn);
+      }
+
+      // position beside the icon, flip if it would go off-screen
+      function placePop(btn) {
+        $pop.css({ display: "block", visibility: "hidden" });
+        var r = btn.getBoundingClientRect();
+        var w = $pop.outerWidth();
+        var h = $pop.outerHeight();
+        var left = r.right + 10;
+        if (left + w > window.innerWidth - 8) left = r.left - w - 10;
+        if (left < 8) left = Math.max(8, (window.innerWidth - w) / 2);
+        var top = r.top + r.height / 2 - h / 2;
+        top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+        $pop.css({ left: left, top: top, visibility: "visible" });
+      }
+
+      function hidePop() {
+        $pop.hide();
+      }
+
+      $("#InvoiceTable")
+        .on("mouseenter focus", ".icon-btn.view", function () {
+          showPop(this);
+        })
+        .on("mouseleave blur", ".icon-btn.view", hidePop);
+
+      // touch devices / tap: toggle on click
+      $("#InvoiceTable").on("click", ".icon-btn.view", function (e) {
+        e.stopPropagation();
+        if ($pop.is(":visible")) hidePop();
+        else showPop(this);
+      });
+      $(document).on("click scroll", hidePop);
+      $(window).on("scroll resize", hidePop);
+    });
+  </script>
+</body>
+
 </html>

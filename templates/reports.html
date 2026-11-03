@@ -1,0 +1,167 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JETXPRES - REPORTS</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'images/JETXPRES.jpg' %}" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.10.4/themes/smoothness/jquery-ui.css" />
+    <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
+    <script src="https://code.jquery.com/ui/1.10.4/jquery-ui.js"></script>
+    <style>
+      :root { --red:#d71920; --red-dark:#b51319; --ink:#2b2f36; --muted:#8a9099; --line:#eceef1; --bg:#f4f6f9; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { font-family: Arial, sans-serif; font-size: 13px; line-height: 1.4; margin: 0; background: var(--bg); color: var(--ink); }
+
+      .header { background:#fff; border-bottom:3px solid var(--red); padding:8px 24px; display:flex; align-items:center; gap:12px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+      .header img { height:40px; width:auto; }
+      .header h1 { margin:0; font-size:20px; letter-spacing:2px; color:var(--red); }
+      .user-box { margin-left:auto; display:flex; align-items:center; gap:8px; }
+      .user-box form { margin:0; }
+      .user-ico { width:30px; height:30px; border-radius:50%; background:#fdecee; color:var(--red); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+      .user-ico svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+      .user-info { display:flex; flex-direction:column; line-height:1.15; text-align:right; }
+      .user-info small { font-size:8.5px; letter-spacing:.6px; color:var(--muted); }
+      .user-info strong { font-size:12px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .logout-btn { border:1.5px solid var(--red); background:#fff; color:var(--red); border-radius:999px; padding:5px 13px; font-size:11px; font-weight:bold; letter-spacing:.3px; cursor:pointer; transition:background .2s,color .2s; }
+      .logout-btn:hover { background:var(--red); color:#fff; }
+
+      .container { max-width:760px; margin:18px auto; padding:0 16px; }
+      .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+      h2 { margin:0; font-size:15px; letter-spacing:.6px; color:var(--red); }
+      .card { background:#fff; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.08); padding:18px 20px; }
+      .card h3 { margin:0 0 12px; font-size:14px; letter-spacing:.5px; color:var(--red); }
+
+      .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+      .field label { font-weight:bold; font-size:10.5px; letter-spacing:.4px; color:#555; display:block; margin-bottom:4px; }
+      input { padding:8px 9px; border:1px solid #ccd0d6; border-radius:4px; font-size:12.5px; width:100%; font-family:inherit; background:#fff; color:var(--ink); }
+      input:focus { outline:2px solid rgba(215,25,32,.25); border-color:var(--red); }
+
+      .btn { padding:9px 16px; border:none; border-radius:4px; font-size:12px; font-weight:bold; letter-spacing:.3px; cursor:pointer; text-decoration:none; display:inline-block; line-height:1.2; }
+      .btn-dark { background:#333; color:#fff; transition:background .2s; }
+      .btn-dark:hover { background:var(--red); }
+      .btn-light { background:#e9ecef; color:#333; }
+      .btn-light:hover { background:#dde1e5; }
+      .actions { display:flex; gap:10px; flex-wrap:wrap; }
+      .hint { color:var(--muted); font-size:10.5px; margin-top:12px; }
+      .error { background:#ffe9e9; color:#c92a2a; border-left:3px solid #c92a2a; border-radius:4px; padding:8px 10px; font-size:11px; font-weight:bold; margin-bottom:14px; }
+
+      .ui-datepicker { z-index:2000 !important; width:240px; padding:6px; font-size:12px; }
+
+      @media (max-width: 640px) {
+        body { font-size:12px; }
+        .header { padding:6px 12px; gap:10px; }
+        .header img { height:32px; }
+        .header h1 { font-size:16px; letter-spacing:1.5px; }
+        .user-ico { display:none; }
+        .user-box { gap:6px; }
+        .user-info strong { max-width:90px; font-size:11px; }
+        .logout-btn { padding:5px 10px; font-size:10px; }
+        .container { margin:10px auto; padding:0 10px; }
+        .grid { grid-template-columns:1fr; }
+        input { font-size:16px; }
+        .actions .btn { flex:1; text-align:center; padding:11px; }
+      }
+
+      /* ALL UPPERCASE DISPLAY (keep this last) */
+      html, body, h1, h2, h3, label, a, span, div, p, input, button { text-transform: uppercase !important; }
+      ::placeholder { text-transform: uppercase !important; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
+      <h1>JETXPRES</h1>
+      <div class="user-box">
+        <span class="user-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-7 8-7s8 3 8 7" /></svg></span>
+        <div class="user-info">
+          <small>{{ request.session.department }}</small>
+          <strong>{{ request.session.username }}</strong>
+        </div>
+        <form method="POST" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">LOGOUT</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="toolbar">
+        <h2>REPORTS</h2>
+        <a href="{% url 'index' %}" class="btn btn-light">BACK</a>
+      </div>
+
+      <div class="card">
+        <h3>INVOICE EXCEL REPORT</h3>
+
+        {% if error %}
+        <div class="error" role="alert">{{ error }}</div>
+        {% endif %}
+        <div class="error" id="jsError" role="alert" style="display: none"></div>
+
+        <form method="GET" action="{% url 'reports' %}" id="reportForm" autocomplete="off">
+          <div class="grid">
+            <div class="field">
+              <label for="from_date">FROM DATE</label>
+              <input type="text" name="from_date" id="from_date" class="datepick" placeholder="DD/MM/YYYY" value="{{ from_date|default:'' }}" />
+            </div>
+            <div class="field">
+              <label for="to_date">TO DATE</label>
+              <input type="text" name="to_date" id="to_date" class="datepick" placeholder="DD/MM/YYYY" value="{{ to_date|default:'' }}" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" name="type" value="gst" class="btn btn-dark">GST INVOICE</button>
+            <button type="submit" name="type" value="service" class="btn btn-dark">SERVICE INVOICE</button>
+          </div>
+        </form>
+
+        <div class="hint">SELECT THE DATES (INVOICE DATE), THEN CLICK GST OR SERVICE TO DOWNLOAD THE EXCEL FILE.</div>
+      </div>
+    </div>
+
+    <script>
+      function TodayDate() {
+        var t = new Date();
+        return String(t.getDate()).padStart(2, "0") + "/" + String(t.getMonth() + 1).padStart(2, "0") + "/" + t.getFullYear();
+      }
+
+      // 8 digits (09102026) become 09/10/2026; anything else invalid becomes today
+      function DateFunction(id) {
+        var x = document.getElementById(id);
+        var v = x.value.trim();
+        if (v.length === 0) return;
+        if (v.length === 8 && /^\d{8}$/.test(v)) {
+          if (Number(v.substr(0, 2)) <= 31 && Number(v.substr(2, 2)) <= 12) {
+            x.value = v.substr(0, 2) + "/" + v.substr(2, 2) + "/" + v.substr(4, 4);
+          } else { x.value = TodayDate(); }
+        } else if (v.length === 10) {
+          if (!/^\d{2}\/\d{2}\/\d{4}$/.test(v)) x.value = TodayDate();
+        } else { x.value = TodayDate(); }
+      }
+
+      $(function () {
+        $(".datepick").each(function () {
+          var id = this.id;
+          $(this).datepicker({ dateFormat: "dd/mm/yy" });
+          $(this).on("keydown", function (e) {
+            if (e.keyCode === 32) { e.preventDefault(); $(this).val(TodayDate()); }   // spacebar = today
+          });
+          $(this).on("blur", function () { DateFunction(id); });
+        });
+
+        // both dates are needed before the file is requested
+        $("#reportForm").on("submit", function (e) {
+          var ok = /^\d{2}\/\d{2}\/\d{4}$/;
+          if (!ok.test($("#from_date").val()) || !ok.test($("#to_date").val())) {
+            e.preventDefault();
+            $("#jsError").text("ENTER BOTH FROM DATE AND TO DATE (DD/MM/YYYY).").show();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -108,6 +108,19 @@ def _money(v):
     return f"{Decimal(v or 0):,.2f}"
 
 
+def _draw_amount(c, right_x, baseline_y, value, size, fixed_dollar_x, gap=4):
+    """Right-align the amount and put '$' just left of it with a gap.
+    The '$' stays at fixed_dollar_x unless the number is wide enough to
+    need it moved further left."""
+    text = _money(value)
+    c.setFont(BOLD, size)
+    num_w = c.stringWidth(text, BOLD, size)
+    dollar_w = c.stringWidth("$", BOLD, size)
+    dollar_x = min(fixed_dollar_x, right_x - num_w - gap - dollar_w)
+    c.drawString(dollar_x, baseline_y, "$")
+    c.drawRightString(right_x, baseline_y, text)
+
+
 def split_address(address):
     """'2 SIMS CLOSE, #05-08 GEMINI @ SIMS,SINGAPORE 387298'
         -> ['2 SIMS CLOSE, #05-08 GEMINI @ SIMS', 'SINGAPORE 387298']
@@ -183,9 +196,7 @@ def _first_page_top(c, inv):
 
 def _footer(c, total):
     _text(c, 362.7, 546.6, "Total Payable Amount SGD", 11)
-    _text(c, 525.7, 546.6, "$", 11)
-    c.setFont(BOLD, 11)
-    c.drawRightString(572, _y(546.6 + 11 * 0.9), _money(total))
+    _draw_amount(c, 575, _y(546.6 + 11 * 0.9), total, 11, fixed_dollar_x=521)
 
     top = 625.0
     for label, value in BANK_DETAILS:
@@ -252,8 +263,8 @@ def build_invoice_pdf(inv, items):
 
         c.drawCentredString(376, _y(text_top + 8.1), str(it["qty"]))
         c.drawCentredString(447, _y(text_top + 8.1), _money(it["unitprice"]))
-        c.drawString(525.7, _y(text_top + 8.1), "$")
-        c.drawRightString(564, _y(text_top + 8.1), _money(it["amount"]))
+        _draw_amount(c, 568, _y(text_top + 8.1), it["amount"], 9,
+                     fixed_dollar_x=520)
 
         y += row_h
         _hline(c, y)

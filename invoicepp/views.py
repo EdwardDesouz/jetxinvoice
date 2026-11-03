@@ -14,6 +14,12 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from io import BytesIO
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
+
 from .invoicepdf import build_invoice_pdf
 
 
@@ -51,6 +57,30 @@ def up(value):
 
 def clean_paid(value):
     return 'PAID' if up(value) == 'PAID' else 'UNPAID'
+
+
+# ---- GST / SERVICE dashboard helpers
+GST_COND = ("COALESCE(INSTR(UPPER(COALESCE(ty.type_name,'')), 'GST') > 0 "
+            "OR ty.prefix = 'INV-G', 0)")
+
+
+def view_type_of(request):
+    """Dashboard to show: 'gst' (default) or 'service'."""
+    return 'service' if (request.GET.get('type') or '').strip().lower() == 'service' else 'gst'
+
+
+def type_key(type_id):
+    """'gst' or 'service' for an invoicetype id."""
+    t = fetch_one("SELECT type_name, prefix FROM invoicetype WHERE id = %s", [type_id])
+    if t and ('GST' in (t['type_name'] or '').upper() or t['prefix'] == 'INV-G'):
+        return 'gst'
+    return 'service'
+
+
+def dashboard_redirect(key):
+    """Go back to the dashboard of the given type."""
+    url = reverse('index')
+    return redirect(f"{url}?type=service" if key == 'service' else url)
 
 
 def parse_items(p):
@@ -233,13 +263,14 @@ def generate_invoice_id():
     return f"{prefix}{number:04d}"
 
 
-FIRST_INVOICE_NO = 3001      # the first new invoice of each type gets this number
+FIRST_INVOICE_NO = 301       # the first new invoice of each type is number 301, shown as 0301
 
 
 def next_invoice_no(type_id):
-    """GST -> 'INV-G 3001', SERVICE -> 'INV-S 3001' (separate sequence per type).
-    Numbers start at FIRST_INVOICE_NO, then go up by 1. Older invoices with
-    smaller numbers (e.g. INV-G 0004) are left as they are."""
+    """GST -> 'INV-G 0301', SERVICE -> 'INV-S 0301' (separate sequence per type).
+    Numbers start at FIRST_INVOICE_NO (301, shown as 0301), then go up by 1
+    (0302, 0303, ...). Older invoices with smaller numbers (e.g. INV-G 0004)
+    are left as they are."""
     t = fetch_one("SELECT prefix FROM invoicetype WHERE id = %s", [type_id])
     if not t or not t['prefix']:
         return ''
@@ -251,7 +282,7 @@ def next_invoice_no(type_id):
     )
     last = row['last'] if row and row['last'] else 0
     last = max(last, FIRST_INVOICE_NO - 1)     # never go below the start number
-    return f"{prefix} {last + 1:04d}"
+    return f"{prefix} {last + 1:04d}"          # always 4 digits: 301 -> 0301
 
 
 @login_required
@@ -259,15 +290,20 @@ def next_no(request):
     return JsonResponse({'invoice_no': next_invoice_no(request.GET.get('type'))})
 
 
-# ---------------------------------------------------------------- index
+# ---------------------------------------------------------------- index (dashboard)
 @login_required
 def index(request):
     invoice_no = request.GET.get('invoice_no', '').strip()
+    view_type = view_type_of(request)
     sql = """
         SELECT i.invoiceid,
                i.invoiceno AS invoice_number,
+               i.referenceno AS reference_no,
                i.invoicedate AS invoice_date,
                i.customername AS customer_name,
+               CASE WHEN (INSTR(UPPER(ty.type_name), 'GST') > 0 OR ty.prefix = 'INV-G')
+                    THEN UPPER(GROUP_CONCAT(t.description ORDER BY t.sno SEPARATOR ', '))
+                    ELSE '' END AS item_description,
                COALESCE(SUM(t.amount), 0) AS amount,
                i.creationdate AS created_at,
                (UPPER(i.paidstatus) = 'PAID') AS is_paid,
@@ -275,13 +311,17 @@ def index(request):
                i.creatorname AS created_by
         FROM invoice i
         LEFT JOIN invoiceitems t ON t.invoiceid = i.invoiceid
-    """
+        LEFT JOIN invoicetype ty ON ty.id = i.invoicetypeid
+        WHERE """ + (GST_COND if view_type == 'gst' else f"NOT {GST_COND}")
     params = []
     if invoice_no:
-        sql += " WHERE i.invoiceno = %s"
+        sql += " AND i.invoiceno = %s"
         params.append(invoice_no)
-    sql += " GROUP BY i.invoiceid ORDER BY i.creationdate DESC"
-    return render(request, 'index.html', {'invoices': fetch_all(sql, params)})
+    sql += " GROUP BY i.invoiceid, ty.type_name, ty.prefix ORDER BY i.creationdate DESC"
+    return render(request, 'index.html', {
+        'invoices': fetch_all(sql, params),
+        'view_type': view_type,
+    })
 
 
 # ---------------------------------------------------------------- add
@@ -345,7 +385,8 @@ def add_invoice(request):
             'error': 'Could not save the invoice. Please try again.',
         })
 
-    return redirect('index')
+    # back to the dashboard of the type that was just saved
+    return dashboard_redirect(type_key(p.get('invoice_type')))
 
 
 # ---------------------------------------------------------------- edit
@@ -398,7 +439,7 @@ def edit_invoice(request, invoiceid):
                         "VALUES (%s,%s,%s,%s,%s,%s)",
                         [invoiceid, sno, desc, q, pr, amt]
                     )
-        return redirect('index')
+        return dashboard_redirect(type_key(inv['invoicetypeid']))
 
     rows = fetch_all(
         "SELECT description, qty, unitprice, amount FROM invoiceitems "
@@ -441,9 +482,11 @@ def download_invoice(request, invoiceid):
 def delete_invoice(request, invoiceid):
     if request.method != 'POST':
         return redirect('index')
+    inv = fetch_one("SELECT invoicetypeid FROM invoice WHERE invoiceid = %s", [invoiceid])
+    key = type_key(inv['invoicetypeid']) if inv else view_type_of(request)
     with connection.cursor() as cursor:      # items are removed by ON DELETE CASCADE
         cursor.execute("DELETE FROM invoice WHERE invoiceid = %s", [invoiceid])
-    return redirect('index')
+    return dashboard_redirect(key)
 
 
 # ---------------------------------------------------------------- customers
@@ -477,3 +520,111 @@ def add_customer(request):
         new_id = cursor.lastrowid
 
     return JsonResponse({'id': new_id, 'customername': name, 'address': address})
+
+
+# ---------------------------------------------------------------- invoice view (hover popup)
+@login_required
+def invoice_items(request, invoiceid):
+    rows = fetch_all(
+        "SELECT description, qty, unitprice, amount FROM invoiceitems "
+        "WHERE invoiceid = %s ORDER BY sno", [invoiceid]
+    )
+    return JsonResponse({'items': [
+        {'desc': r['description'], 'qty': r['qty'],
+         'price': float(r['unitprice']), 'amount': float(r['amount'])}
+        for r in rows
+    ]})
+
+# ---------------------------------------------------------------- reports (Excel)
+@admin_required
+def reports(request):
+    key = (request.GET.get('type') or '').strip().lower()
+    if key not in ('gst', 'service'):
+        return render(request, 'reports.html')          # just show the page
+
+    from_txt = (request.GET.get('from_date') or '').strip()
+    to_txt = (request.GET.get('to_date') or '').strip()
+    d_from, d_to = parse_date(from_txt), parse_date(to_txt)
+    ctx = {'from_date': from_txt, 'to_date': to_txt}
+
+    if not d_from or not d_to:
+        ctx['error'] = 'ENTER A VALID FROM DATE AND TO DATE (DD/MM/YYYY).'
+        return render(request, 'reports.html', ctx)
+    if d_from > d_to:
+        ctx['error'] = 'FROM DATE CANNOT BE AFTER TO DATE.'
+        return render(request, 'reports.html', ctx)
+
+    cond = GST_COND if key == 'gst' else f"NOT {GST_COND}"
+    rows = fetch_all(
+        "SELECT i.invoiceid, i.creationdate, i.invoicedate, i.paidstatus, i.invoiceno, "
+        "       ty.type_name, i.referenceno, i.duedate, i.customername, i.address, "
+        "       i.creatorname, t.sno, t.description, t.qty, t.unitprice, t.amount "
+        "FROM invoice i "
+        "LEFT JOIN invoicetype ty ON ty.id = i.invoicetypeid "
+        "LEFT JOIN invoiceitems t ON t.invoiceid = i.invoiceid "
+        "WHERE i.invoicedate BETWEEN %s AND %s AND " + cond + " "
+        "ORDER BY i.invoicedate, i.creationdate, i.invoiceid, t.sno",
+        [d_from, d_to]
+    )
+    if not rows:
+        ctx['error'] = 'NO INVOICES FOUND FOR THE SELECTED DATES.'
+        return render(request, 'reports.html', ctx)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = 'GST INVOICES' if key == 'gst' else 'SERVICE INVOICES'
+
+    headers = ['CREATION DATE', 'INVOICE DATE', 'PAID STATUS', 'INVOICE NO', 'INVOICE TYPE',
+               'JOB REFERENCE NO', 'DUE DATE', 'CUSTOMER NAME', 'ADDRESS', 'INVOICE CREATOR',
+               'S.NO', 'ITEM DESCRIPTION', 'QTY', 'UNIT PRICE', 'AMOUNT']
+    ws.append(headers)
+    head_fill = PatternFill('solid', fgColor='D71920')
+    for c in ws[1]:
+        c.font = Font(bold=True, color='FFFFFF')
+        c.fill = head_fill
+        c.alignment = Alignment(horizontal='center', vertical='center')
+
+    total = Decimal(0)
+    for r in rows:
+        amount = r['amount'] or 0
+        total += Decimal(amount)
+        ws.append([
+            r['creationdate'], r['invoicedate'], clean_paid(r['paidstatus']),
+            (r['invoiceno'] or '').upper(), (r['type_name'] or '').upper(),
+            (r['referenceno'] or '').upper(), r['duedate'],
+            (r['customername'] or '').upper(), (r['address'] or '').upper(),
+            (r['creatorname'] or '').upper(),
+            r['sno'], (r['description'] or '').upper(), r['qty'],
+            float(r['unitprice'] or 0), float(amount),
+        ])
+
+    last = ws.max_row
+    for row in ws.iter_rows(min_row=2, max_row=last):
+        row[0].number_format = 'DD/MM/YYYY HH:MM'
+        row[1].number_format = 'DD/MM/YYYY'
+        row[6].number_format = 'DD/MM/YYYY'
+        row[13].number_format = '#,##0.00'
+        row[14].number_format = '#,##0.00'
+
+    ws.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{last}"
+    ws.freeze_panes = 'A2'
+
+    ws.append([])
+    ws.append([''] * 13 + ['TOTAL', float(total)])
+    for c in ws[ws.max_row]:
+        c.font = Font(bold=True)
+    ws.cell(row=ws.max_row, column=15).number_format = '#,##0.00'
+
+    widths = [18, 13, 12, 14, 14, 18, 12, 30, 36, 18, 6, 40, 8, 12, 12]
+    for i, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+
+    buf = BytesIO()
+    wb.save(buf)
+    filename = (f"{key.upper()}_INVOICES_{d_from.strftime('%d-%m-%Y')}"
+                f"_to_{d_to.strftime('%d-%m-%Y')}.xlsx")
+    response = HttpResponse(
+        buf.getvalue(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response

@@ -1028,7 +1028,7 @@
           <button type="submit" class="btn btn-primary">
             {% if edit %}UPDATE INVOICE{% else %}SAVE INVOICE{% endif %}
           </button>
-          <a href="{% url 'index' %}" class="btn btn-light">BACK</a>
+          <a href="{% url 'index' %}{% if request.GET.type == 'service' %}?type=service{% endif %}" class="btn btn-light">BACK</a>
         </div>
       </form>
     </div>
