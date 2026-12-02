@@ -711,7 +711,14 @@
         margin-top: 6px;
         padding: 7px 0;
       }
-
+        .non-admin td:nth-child(1):not(.dataTables_empty) {
+          display: none;
+        }
+        
+        .non-admin td:nth-child(4),
+        .non-admin td:nth-child(2) {
+          grid-column: span 3;
+        }
       td:nth-child(4) {
         order: 10;
       }
@@ -921,7 +928,7 @@
   </style>
 </head>
 
-<body>
+<body class="{% if not request.session.is_admin %}non-admin{% endif %}">
   <div class="header">
     <img src="{% static 'images/JETXPRES.jpg' %}" alt="JETXPRES LOGO" />
     <h1>JETXPRES</h1>
@@ -971,7 +978,7 @@
       <table id="InvoiceTable">
         <thead>
           <tr>
-            <th>DELETE</th>
+           <th>{% if request.session.is_admin %}DELETE{% endif %}</th>
             <th>EDIT</th>
             <th>VIEW</th>
             <th>DOWNLOAD</th>
@@ -990,6 +997,7 @@
           {% for inv in invoices %}
           <tr>
             <td data-label="DELETE" class="text-center">
+              {% if request.session.is_admin %}
               <form method="POST" action="{% url 'delete_invoice' inv.invoiceid %}" class="inline"
                 onsubmit="return confirm('DELETE THIS INVOICE?');">
                 {% csrf_token %}
@@ -1002,6 +1010,7 @@
                   </svg>
                 </button>
               </form>
+              {% endif %}
             </td>
             <td data-label="EDIT" class="text-center">
               <a href="{% url 'edit_invoice' inv.invoiceid %}{% if view_type == 'service' %}?type=service{% endif %}"
