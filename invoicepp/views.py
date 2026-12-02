@@ -125,7 +125,7 @@ def login_required(view):
                 request.session['department'] = u['department']
                 request.session['is_admin'] = bool(u['is_admin'])
                 return view(request, *args, **kwargs)
-            request.session.flush()          # user was disabled or deleted
+            request.session.flush()          # user was disabled or d
 
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'error': 'Login required.'}, status=401)
@@ -241,13 +241,13 @@ def save_user(request):
 
 @admin_required
 @require_POST
-def delete_user(request, uid):
+def _user(request, uid):
     if uid == request.appuser['id']:
-        messages.error(request, 'YOU CANNOT DELETE YOUR OWN USER.')
+        messages.error(request, 'YOU CANNOT  YOUR OWN USER.')
     else:
         with connection.cursor() as cursor:
-            cursor.execute("DELETE FROM manageuser WHERE id = %s", [uid])
-        messages.success(request, 'USER DELETED.')
+            cursor.execute(" FROM manageuser WHERE id = %s", [uid])
+        messages.success(request, 'USER D.')
     return redirect('users')
 
 
@@ -432,7 +432,7 @@ def edit_invoice(request, invoiceid):
                      parse_date(p.get('to_date')), up(p.get('reference')),
                      up(p.get('creator_name')), clean_paid(p.get('paid_status')), invoiceid]
                 )
-                cursor.execute("DELETE FROM invoiceitems WHERE invoiceid = %s", [invoiceid])
+                cursor.execute(" FROM invoiceitems WHERE invoiceid = %s", [invoiceid])
                 for sno, (desc, q, pr, amt) in enumerate(items, start=1):
                     cursor.execute(
                         "INSERT INTO invoiceitems (invoiceid, sno, description, qty, unitprice, amount) "
@@ -477,7 +477,8 @@ def download_invoice(request, invoiceid):
     return response
 
 
-# ---------------------------------------------------------------- delete
+# ---------------------------------------------------------------- 
+@admin_required
 @login_required
 def delete_invoice(request, invoiceid):
     if request.method != 'POST':
